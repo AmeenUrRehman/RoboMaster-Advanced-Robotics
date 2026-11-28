@@ -61,7 +61,7 @@ The \emph{prediction} uses the unicycle motion model (11A) with covariance propa
 The \emph{correction} uses the camera bearing to the tag (12A) with the Kalman gain (13A.4) and the covariance correction (13A.5); no ad hoc factor shrinks $P$.
 The experiment was run ten times under the same conditions, and \ResN{} trials are valid: one was excluded because the tag had been moved and the room had become dark. In every trial the final position from odometry alone and from the EKF is compared with the tape-measured final position in the same frame.
 The mean position error is \ResEkfMean\,cm for the EKF and \ResOdoMean\,cm for odometry alone. The EKF one-sigma bounds $\sqrt{P_{xx}}$, $\sqrt{P_{yy}}$ contain the error in $x$ in \ResInXOne{} of \ResN{} trials and in $y$ in \ResInYOne{} of \ResN{}.
-In position the EKF did not do better than odometry on average. It does remove the odometry heading drift (\ResHeadEkf$^\circ$ against \ResHeadOdo$^\circ$ mean difference from the IMU), but small systematic errors in the tag position and start pose leave a sideways bias that its covariance does not account for. All numbers in the results come from logged robot runs and tape measurements. The simulator in the repository was used only to test the code.
+In position the EKF did not do better than odometry on average. It does remove the odometry heading drift (\ResHeadEkf$^\circ$ against \ResHeadOdo$^\circ$ mean difference from the IMU), and with the tag where the filter expects it, it is more accurate than odometry (4.4 against 4.9\,cm). In the last three trials, a $2^\circ$ shift of the tag left a sideways bias that the covariance does not account for. An offline replay confirms this as the cause. All numbers in the results come from logged robot runs and tape measurements. The simulator in the repository was used only to test the code.
 \end{abstract}
 
 \subsection*{Summary of results}
@@ -331,6 +331,36 @@ Over the \ResN{} valid trials the mean position error is \ResEkfMean\,cm for the
 
 \textbf{In $y$ the uncertainty is not consistent.} Only \ResInYOne{} of \ResN{} errors lie inside $1\sigma_y$ (and \ResInYTwo{} inside $2\sigma_y$). The normalised RMS error is \ResRatioY, where 1 is expected, and the reported $\sigma_y\approx\ResSigYMean$\,cm is several times smaller than the observed errors. Even with \ResN{} trials this cannot be chance: for a consistent filter, 3 or fewer of 9 inside $1\sigma$ has a probability of about 3\,\%, and none of the six errors outside $1\sigma$ is even inside $2\sigma$. The reason is that $P$ describes only the errors in the model: random wheel slip in $Q$, and random bearing noise in $R$. The errors that dominate $y$ are \emph{systematic}: the tag position and the start pose, which the filter takes as exact, plus the tape reading itself (1\,cm resolution, so about 0.3\,cm, and the uncertain trial~4). Every bearing then pulls the same way, and the filter becomes more confident with each one. Its mean NIS of \ResNis{} (expected 1) shows that the bearings agreed with the filter's prediction much better than $R$ assumes. The scatter that $R$ was sized for is small, and the bias it was meant to cover is not random, so $R$ cannot represent it. Two changes would make $\sigma_y$ honest: adding the tag position to the state with its taping uncertainty, which is the step towards SLAM, or adding a fixed covariance for the tag and start pose to $P_0$.
 
+\subsection{Diagnostic: does the tag offset explain the bias in trials 8--10?}\label{sec:diag}
+The explanation above can be tested with the logged data. The reported results are \emph{not} changed by this test.
+
+\textbf{By start condition.} The valid trials split into two groups, depending on whether the start check showed the tag where the filter was told it is:
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Group (start check) & Trials & EKF $\overline{|e|}$ & Odometry $\overline{|e|}$ & EKF $\overline{|e_y|}$ & Odometry $\overline{|e_y|}$ & $|e_y|\le\sigma_y$\\
+\midrule
+about $0^\circ$ ($-0.4^\circ$ to $+0.1^\circ$) & 1--5, 7 & \textbf{4.4\,cm} & 4.9\,cm & \textbf{3.4\,cm} & 4.0\,cm & 3 of 6\\
+about $-2^\circ$ & 8--10 & 5.1\,cm & \textbf{3.7\,cm} & 4.9\,cm & \textbf{3.5\,cm} & 0 of 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+With the tag where the filter expects it, the EKF is more accurate than odometry alone, and this group includes the unexplained trial~4. With the $2^\circ$ offset, it is less accurate.
+
+\textbf{Offline replay with the tag where the start bearings place it.} The three trials 8--10 agree on that place: with $m_x$ unchanged, their start bearings ($12.0^\circ$, $11.7^\circ$, $12.0^\circ$ against the expected $13.9^\circ$) put the tag at $m_y=0.518$, $0.502$ and $0.518$\,m, about 9\,cm nearer the line than the taped 0.600\,m. Running the logged inputs of these trials again with only $m_y$ changed gives:
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Trial & EKF $|e|$ online (tag at taped place) & EKF $|e|$ replay (tag from start bearing) & $\sigma_y$ replay\\
+\midrule
+8 & 4.7\,cm & 0.2\,cm & 0.74\,cm\\
+9 & 5.3\,cm & 2.5\,cm & 0.74\,cm\\
+10 & 5.1\,cm & 0.8\,cm & 0.74\,cm\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sideways errors fall from 4.7--5.1\,cm to 0.6\,cm or less, which is inside $1\sigma_y$. This supports the conclusion that the filter itself works, and that its accuracy and its consistency are limited by how well the tag position is known. The replay is a diagnostic only. It uses information from the start check (the start bearing) that the online filter was not given, so its numbers are \emph{not} used in Table~\ref{tab:trials} or in the means. The practical lesson is to fix the tag to the floor and to verify its position with the start check before \emph{every} trial, as was done in trials 1--5.
+
 \subsection{Possible sources of error}
 \begin{itemize}
 \item \textbf{Tag position and robot dimensions} are taped to about $\pm0.5$\,cm. An error in $(m_x,m_y)$ biases every bearing prediction in the same way. The filter cannot detect it, and it moves the EKF estimate together with the tag.
@@ -376,6 +406,16 @@ Final $\sigma_x$, $\sigma_y$ [cm] & \OptFullSx, \OptFullSy & \OptNopSx, \OptNopS
 \item $K_x$ follows the same trend in both cases until the end of the drive. In the complete filter it peaks when braking starts and then drops sharply as the robot stops: with $v\to0$ the motion no longer adds $x$ uncertainty, and the readings taken close to the tag have pinned $x$. Without propagation it stays high and decays only slowly.
 \end{itemize}
 The time update therefore does two jobs: it keeps $P$ large enough that the camera still matters, and it gives $P$ the correlation structure of the motion, which tells the gain where an innovation came from.
+
+% =====================================================================================================
+\section{Conclusion}
+\begin{itemize}
+\item A five-state EKF with odometry prediction (11A, 11B), covariance propagation (13B.3) and bearing correction (12A, 12B, 13A.4, 13A.5) was implemented and checked against the worked numbers of the lectures. It ran on the RoboMaster EP in real time over ten trials, \ResN{} of them valid.
+\item \textbf{Heading} is where the bearing correction helps most clearly. The EKF heading differs from the IMU by \ResHeadEkf$^\circ$ on average, against \ResHeadOdo$^\circ$ for odometry alone, which accumulates the noise of the wheel $\omega$.
+\item \textbf{Position.} Over all valid trials the two methods are equal (\ResEkfMean{} and \ResOdoMean\,cm). With the tag where the filter is told it is, the EKF is better (4.4 against 4.9\,cm). A $2^\circ$ offset of the tag in trials 8--10 produced a 5\,cm sideways bias, which disappears when the logged data are replayed with the tag where the start bearings place it.
+\item \textbf{Uncertainty.} $\sigma_x$ is consistent with the errors (\ResInXOne/\ResN{} inside $1\sigma$), but $\sigma_y$ is over-confident (\ResInYOne/\ResN). $P$ contains the random errors of $Q$ and $R$, but not the systematic uncertainty of the tag position and start pose. Adding the tag to the state, or its taping uncertainty to $P_0$, is the next step.
+\item \textbf{The time update} is essential (optional study). Without it, $P$ only shrinks, the reported $\sigma$ falls to about 0.4\,cm against errors of several centimetres, and the gain loses the heading--position correlation that the motion builds.
+\end{itemize}
 
 % =====================================================================================================
 \section{Verification}

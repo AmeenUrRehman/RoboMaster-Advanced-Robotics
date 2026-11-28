@@ -31,7 +31,7 @@ Taped layout: tag 235 cm past the start line and 60 cm left of the floor line; r
 | Heading vs IMU (mean abs.) | 1.1° | 4.1° |
 | Errors inside 1σ (x / y) | 8/9 / 3/9 | – |
 
-The bearing correction removes the odometry heading drift (best case trial 7: EKF 1.2 cm vs odometry 9.2 cm), but small systematic errors in the tag position / start pose (start checks of about −2° in trials 8–10) leave a sideways bias that `P` does not contain, so `σ_y` is over-confident. Full discussion, Q/R choice and the optional no-propagation study: `report/report.pdf`.
+The bearing correction removes the odometry heading drift (best case trial 7: EKF 1.2 cm vs odometry 9.2 cm), but small systematic errors in the tag position / start pose (start checks of about −2° in trials 8–10) leave a sideways bias that `P` does not contain, so `σ_y` is over-confident. With the tag where the filter expects it (start check ≈ 0°, trials 1–5, 7) the EKF beats odometry (4.4 vs 4.9 cm); an offline replay of trials 8–10 with the tag where their start bearings place it drops their EKF errors from ~5 cm to 0.2–2.5 cm (diagnostic only, not in the results table). Full discussion, Q/R choice and the optional no-propagation study: `report/report.pdf`.
 
 Video: submitted to the official course channel.
 
