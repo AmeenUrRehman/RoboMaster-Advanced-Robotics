@@ -1,0 +1,15 @@
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 55 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  frame   11: bearing +29.04 deg (expected +10.78)  range 1.973 m  side 66 px  tag-pitch +14.1  gimbal +0.0/+0.0 deg
+  frame   33: bearing +22.62 deg (expected +10.78)  range 2.078 m  side 58 px  tag-pitch +40.6  gimbal +0.0/+0.0 deg
+  frame   63: bearing -21.67 deg (expected +10.78)  range 2.454 m  side 50 px  tag-pitch +16.6  gimbal +0.0/+0.0 deg
+  frame   84: bearing  -5.91 deg (expected +10.78)  range 2.452 m  side 45 px  tag-pitch +31.2  gimbal +0.0/+0.0 deg
+  frame  101: bearing  -8.44 deg (expected +10.78)  range 2.385 m  side 46 px  tag-pitch +15.3  gimbal +0.0/+0.0 deg
+  frame  119: bearing -12.03 deg (expected +10.78)  range 2.413 m  side 47 px  tag-pitch +28.9  gimbal +0.0/+0.0 deg
+  120 frames in 8.0 s (15.0 fps), tag in 77 frames, fallback detector 1x
+  wheel odometry at rest: v +0.0149 m/s, omega -0.0269 rad/s; battery 55 %
+  bearing median -6.12 deg, std 16.661 deg, expected +10.78 deg -> difference -16.90 deg
+  camera pitch: gimbal says +0.0 deg (up +), the tag says +27.8 deg down
+  saved config/camera.json
+[1;31m  WARNING: bearing differs from the layout by -16.9 deg - check the robot on the start mark, the tag position and geometry.json[0m
+[1;31mCHECK: tag not seen reliably - check light, aim and tag ID[0m

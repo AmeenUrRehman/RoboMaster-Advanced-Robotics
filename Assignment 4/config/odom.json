@@ -1,0 +1,31 @@
+{
+  "esc_sign": [
+    1,
+    -1,
+    -1,
+    1
+  ],
+  "esc_side": [
+    1,
+    -1,
+    -1,
+    1
+  ],
+  "omega_scale": 1.0,
+  "rpm_scale": 1.0,
+  "_source": "odomcal 2026-11-28T16:18:19",
+  "_rpm_forward": [
+    27.74,
+    -28.37,
+    -26.56,
+    26.96
+  ],
+  "_rpm_left": [
+    8.22,
+    8.93,
+    9.93,
+    10.19
+  ],
+  "_imu_dyaw_deg": -28.48,
+  "_note": "omega_scale kept 1.0: the first odomcal integrated the turn with the per-wheel deadband, which zeroed the 8-10 rpm turn wheels (bug, fixed). From the steady turn means without deadband: wheel omega 0.244 rad/s = 14.0 deg/s for a 15 deg/s command; IMU 28.5 deg for the 30 deg commanded turn (0.95) - consistent with k = 1 within about 2 %."
+}

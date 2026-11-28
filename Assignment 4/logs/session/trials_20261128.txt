@@ -1,0 +1,196 @@
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 38 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_01 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 12 frames, start bearing check -0.03 deg -> drive
+  brake at t=9.56s: EKF x=1.451 m, odometry x=1.473 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5422, +0.0012) m, th -0.10 deg, 1-sigma x 2.57 y 0.79 cm | 124 bearings used, 0 gated, NIS mean 0.07
+  odom  (1.5360, -0.0237) m, th -1.86 deg | 12.0 Hz loop, tag seen in 90% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 1 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 33 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_02 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   ABORT: tag seen in only 6 frames while waiting - robot did not move
+  result: ABORTED tag seen in only 6 frames while waiting
+  EKF   (-0.0003, +0.0010) m, th +2.13 deg, 1-sigma x 0.89 y 0.51 cm | 6 bearings used, 0 gated, NIS mean nan
+  odom  (0.0000, +0.0000) m, th +0.00 deg | 8.6 Hz loop, tag seen in 0% of moving frames
+[1;31m  not counted - fix the cause and run it again[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 33 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_02 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 10 frames, start bearing check -0.04 deg -> drive
+  brake at t=11.92s: EKF x=1.444 m, odometry x=1.493 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5159, +0.0356) m, th +0.23 deg, 1-sigma x 2.92 y 0.87 cm | 67 bearings used, 0 gated, NIS mean 0.40
+  odom  (1.5516, -0.0177) m, th -5.74 deg | 6.1 Hz loop, tag seen in 83% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 2 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 29 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_03 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 10 frames, start bearing check +0.05 deg -> drive
+  brake at t=10.40s: EKF x=1.452 m, odometry x=1.461 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5476, +0.0129) m, th -0.47 deg, 1-sigma x 2.57 y 0.81 cm | 64 bearings used, 0 gated, NIS mean 0.16
+  odom  (1.5281, +0.0177) m, th -0.72 deg | 8.0 Hz loop, tag seen in 69% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 3 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 28 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_04 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 10 frames, start bearing check -0.41 deg -> drive
+  brake at t=9.88s: EKF x=1.449 m, odometry x=1.478 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5645, +0.1101) m, th +2.85 deg, 1-sigma x 2.53 y 0.81 cm | 84 bearings used, 3 gated, NIS mean 0.36
+  odom  (1.5697, -0.0974) m, th -5.93 deg | 9.1 Hz loop, tag seen in 82% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 4 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 26 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_05 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 10 frames, start bearing check -0.32 deg -> drive
+  brake at t=10.96s: EKF x=1.459 m, odometry x=1.479 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5668, -0.0168) m, th -1.02 deg, 1-sigma x 2.54 y 0.83 cm | 38 bearings used, 0 gated, NIS mean 0.27
+  odom  (1.5560, +0.0197) m, th -0.00 deg | 8.1 Hz loop, tag seen in 53% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 5 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 25 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_06 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   ABORT: bearing at the start differs from the expected +13.9 deg by -4.4 deg - robot not on the start mark, or tag moved
+  result: ABORTED bearing at the start differs from the expected +13.9 deg by -4.4 deg - robot not on the start mark, or tag moved
+  EKF   (-0.0027, +0.0000) m, th -0.19 deg, 1-sigma x 0.89 y 0.52 cm | 0 bearings used, 0 gated, NIS mean nan
+  odom  (-0.0034, +0.0000) m, th -0.32 deg | 9.7 Hz loop, tag seen in 0% of moving frames
+[1;31m  not counted - fix the cause and run it again[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 25 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_06 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   ABORT: bearing at the start differs from the expected +13.9 deg by -4.4 deg - robot not on the start mark, or tag moved
+  result: ABORTED bearing at the start differs from the expected +13.9 deg by -4.4 deg - robot not on the start mark, or tag moved
+  EKF   (0.0000, +0.0000) m, th +0.00 deg, 1-sigma x 1.28 y 0.53 cm | 0 bearings used, 0 gated, NIS mean nan
+  odom  (0.0000, +0.0000) m, th +0.00 deg | 8.1 Hz loop, tag seen in 0% of moving frames
+[1;31m  not counted - fix the cause and run it again[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 25 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_06 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   ABORT: bearing at the start differs from the expected +13.9 deg by -4.4 deg - robot not on the start mark, or tag moved
+  result: ABORTED bearing at the start differs from the expected +13.9 deg by -4.4 deg - robot not on the start mark, or tag moved
+  EKF   (0.0027, -0.0000) m, th -0.53 deg, 1-sigma x 1.23 y 0.54 cm | 0 bearings used, 0 gated, NIS mean nan
+  odom  (0.0028, +0.0000) m, th -0.61 deg | 8.3 Hz loop, tag seen in 0% of moving frames
+[1;31m  not counted - fix the cause and run it again[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 24 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_06 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   ABORT: tag seen in only 9 frames while waiting - robot did not move
+  result: ABORTED tag seen in only 9 frames while waiting
+  EKF   (0.0478, +0.0072) m, th +11.17 deg, 1-sigma x 1.55 y 0.68 cm | 0 bearings used, 0 gated, NIS mean nan
+  odom  (0.0481, +0.0073) m, th +10.19 deg | 8.5 Hz loop, tag seen in 0% of moving frames
+[1;31m  not counted - fix the cause and run it again[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 24 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_06 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 10 frames, start bearing check +2.19 deg -> drive
+  brake at t=14.46s: EKF x=1.468 m, odometry x=1.488 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5662, -0.0835) m, th -6.25 deg, 1-sigma x 2.78 y 1.29 cm | 10 bearings used, 0 gated, NIS mean 0.52
+  odom  (1.5594, +0.1100) m, th +1.19 deg | 8.4 Hz loop, tag seen in 16% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 6 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 22 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_07 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   ABORT: tag seen in only 1 frames while waiting - robot did not move
+  result: ABORTED tag seen in only 1 frames while waiting
+  EKF   (0.0025, -0.0000) m, th -0.81 deg, 1-sigma x 1.57 y 0.57 cm | 0 bearings used, 0 gated, NIS mean nan
+  odom  (0.0026, +0.0000) m, th -0.82 deg | 8.6 Hz loop, tag seen in 0% of moving frames
+[1;31m  not counted - fix the cause and run it again[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 22 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_07 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 11 frames, start bearing check -0.41 deg -> drive
+  brake at t=9.51s: EKF x=1.453 m, odometry x=1.475 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5300, -0.0092) m, th -1.37 deg, 1-sigma x 2.52 y 0.78 cm | 91 bearings used, 0 gated, NIS mean 0.19
+  odom  (1.5352, -0.1073) m, th -6.20 deg | 9.1 Hz loop, tag seen in 99% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 7 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 20 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_08 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 16 frames, start bearing check -1.83 deg -> drive
+  brake at t=9.49s: EKF x=1.445 m, odometry x=1.457 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5213, +0.0222) m, th -0.18 deg, 1-sigma x 2.54 y 0.78 cm | 163 bearings used, 0 gated, NIS mean 0.09
+  odom  (1.5290, -0.0656) m, th -3.96 deg | 16.0 Hz loop, tag seen in 99% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 8 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 20 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_09 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 20 frames, start bearing check -2.20 deg -> drive
+  brake at t=9.51s: EKF x=1.442 m, odometry x=1.460 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5169, +0.0332) m, th -0.21 deg, 1-sigma x 2.57 y 0.78 cm | 154 bearings used, 0 gated, NIS mean 0.13
+  odom  (1.5256, -0.0604) m, th -6.03 deg | 15.4 Hz loop, tag seen in 98% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 9 XF YF YR   (cm)[0m
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 19 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  world frame: tag at (2.525, +0.600) m, camera 0.095 m ahead of the chassis centre, path 0 -> 1.50 m
+  expected bearing to the tag: +13.9 deg at the start, +32.8 deg at the end (left positive)
+[1;33m
+=== trial_10 ===[0m
+  Robot on the START mark (front face on the start line, both centre marks over the floor line). Phone video running. ENTER = go, Ctrl-C = quit   tag seen in 10 frames, start bearing check -1.85 deg -> drive
+  brake at t=9.51s: EKF x=1.440 m, odometry x=1.480 m (EKF reached the braking point)
+  result: OK EKF reached the braking point
+  EKF   (1.5340, +0.0307) m, th +0.81 deg, 1-sigma x 2.50 y 0.78 cm | 85 bearings used, 0 gated, NIS mean 0.16
+  odom  (1.5471, -0.0396) m, th -2.00 deg | 8.5 Hz loop, tag seen in 97% of moving frames
+[1;33m  Do NOT move the robot. Tape the final pose (cm), see the README:[0m
+  xf  start line -> front armour face, along the floor line [cm]: [1;33m  tape later with:  python run_trials.py tape 10 XF YF YR   (cm)[0m

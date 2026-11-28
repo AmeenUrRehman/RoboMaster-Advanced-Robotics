@@ -1,0 +1,22 @@
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 49 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+  frame    1: bearing +14.08 deg (expected +10.78)  range 2.536 m  side 45 px  tag-pitch +26.9  gimbal +0.0/+0.0 deg
+  frame   18: bearing +14.08 deg (expected +10.78)  range 2.502 m  side 46 px  tag-pitch +26.4  gimbal +0.0/+0.0 deg
+  frame   33: bearing +14.13 deg (expected +10.78)  range 2.459 m  side 47 px  tag-pitch +33.6  gimbal +0.0/+0.0 deg
+  frame   50: bearing +14.09 deg (expected +10.78)  range 2.521 m  side 45 px  tag-pitch +11.9  gimbal +0.0/+0.0 deg
+  frame   65: bearing +14.08 deg (expected +10.78)  range 2.526 m  side 46 px  tag-pitch +23.9  gimbal +0.0/+0.0 deg
+  frame   82: bearing +14.12 deg (expected +10.78)  range 2.499 m  side 46 px  tag-pitch +17.2  gimbal +0.0/+0.0 deg
+  frame   97: bearing +14.13 deg (expected +10.78)  range 2.494 m  side 46 px  tag-pitch +19.3  gimbal +0.0/+0.0 deg
+  frame  114: bearing +14.12 deg (expected +10.78)  range 2.494 m  side 46 px  tag-pitch +18.9  gimbal +0.0/+0.0 deg
+  frame  129: bearing +14.12 deg (expected +10.78)  range 2.527 m  side 46 px  tag-pitch +20.0  gimbal +0.0/+0.0 deg
+  frame  146: bearing +14.12 deg (expected +10.78)  range 2.514 m  side 46 px  tag-pitch +25.5  gimbal +0.0/+0.0 deg
+  frame  163: bearing +14.10 deg (expected +10.78)  range 2.516 m  side 46 px  tag-pitch +20.1  gimbal +0.0/+0.0 deg
+  frame  178: bearing +14.09 deg (expected +10.78)  range 2.504 m  side 46 px  tag-pitch +18.7  gimbal +0.0/+0.0 deg
+  frame  193: bearing +14.08 deg (expected +10.78)  range 2.487 m  side 46 px  tag-pitch +34.3  gimbal +0.0/+0.0 deg
+  frame  208: bearing +14.08 deg (expected +10.78)  range 2.493 m  side 46 px  tag-pitch +33.2  gimbal +0.0/+0.0 deg
+  210 frames in 8.1 s (26.1 fps), tag in 197 frames, fallback detector 1x
+  wheel odometry at rest: v +0.0003 m/s, omega -0.0009 rad/s; battery 49 %
+  bearing median +14.10 deg, std 0.024 deg, expected +10.78 deg -> difference +3.32 deg
+  camera pitch: gimbal says +0.0 deg (up +), the tag says +22.6 deg down
+  saved config/camera.json
+[1;32mCHECK OK[0m

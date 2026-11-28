@@ -1,0 +1,14 @@
+2026-11-28 sideways readings: Ameen measures front/rear distances from a fixed floor reference (not the line under the robot).
+Start-mark readings (robot on start mark): front 30 cm, rear 26 cm.
+trial_01 end: first sent 25, 26, then "0.0" -> entered yf=0, yr=0 (to be rechecked against the start-baseline method)
+trial_02 end: front 30, rear 27 -> yf = 30-30 = 0, yr = 27-26 = +1 (left), xf 152
+trial_03 end: xf 153, front 30, rear 27 -> yf 0, yr +1
+trial_04 end: xf 155, front 28, rear 25 -> yf -2, yr -1
+trial_04: tape y -1.5 cm disagrees with end bearing+IMU (~+15 cm, 10 deg bearing gap); Ameen did not re-check, moved on. Tag position verified by trial_05 start check.
+trial_05 end: xf 162 (asked to confirm: EKF/odom both ~157), front 31, rear 28 -> yf +1, yr +2
+trial_05 corrected by Ameen: xf 152 (162 was a typo)
+trial_06 end: xf 155, front 35, rear 29 -> yf +5, yr +3. Tag had been moved after trial 5 and put back by hand (start check +2.19 deg vs ~0 before); only 10 bearings (16% detection).
+trial_07 end: xf 154, front 28, rear 25 -> yf -2, yr -1 (lights on, 99% detection)
+trial_08 end: xf 152, front 28, rear 23 -> yf -2, yr -3 (start check -1.83 deg)
+trial_09 end: xf 154, front 28, rear 25 -> yf -2, yr -1 (start check -2.20 deg)
+trial_10 end: xf 154, front 27, rear 25 -> yf -3, yr -1 (start check -1.85 deg)

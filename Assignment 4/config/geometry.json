@@ -1,0 +1,12 @@
+{
+  "_comment": "MEASURED ON THE FLOOR (tape). Defaults below are the planned layout - replace with the tape values before the trials. All in metres.",
+  "_measured": true,
+  "front_from_centre_m": 0.175,
+  "rear_from_centre_m": 0.175,
+  "lens_from_front_m": -0.08,
+  "tag_along_from_start_line_m": 2.35,
+  "tag_left_of_path_m": 0.6,
+  "tag_face_x_m": 0.8,
+  "_measured_on": "2026-11-28T16:16:52",
+  "_note": "Ameen 2026-11-28: robot length 35 cm (front/rear = half), lens 8 cm behind front face, tag 240 cm along, 40 cm left; corrected: tag 235 cm along, 60 cm left"
+}

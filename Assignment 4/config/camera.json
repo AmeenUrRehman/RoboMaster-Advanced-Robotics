@@ -1,0 +1,6 @@
+{
+  "camera_pitch_deg": -0.0,
+  "_source": "gimbal pitch at check",
+  "bearing_std_deg_at_rest": 0.0269,
+  "bearing_minus_expected_deg": 0.211
+}

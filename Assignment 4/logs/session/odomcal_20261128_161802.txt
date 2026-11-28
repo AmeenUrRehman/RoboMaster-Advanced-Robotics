@@ -1,0 +1,9 @@
+[1;36mconnecting to the robot (rndis) ...[0m
+  connected, battery 41 %, gimbal (pitch, yaw) (0.0, 0.0) deg
+[1;36mODOMETRY CHECK: the robot drives 0.3 m forward, turns 30 deg left and 30 deg back.[0m
+  Free floor ahead? ENTER = go   ESC rpm, forward 0.15 m/s: [ 27.7 -28.4 -26.6  27. ]   turning left: [ 8.2  8.9  9.9 10.2]
+  esc_sign [1, -1, -1, 1] (config had [-1, 1, 1, -1]),  esc_side [1, -1, -1, 1] (config had [1, -1, -1, 1])
+  forward: wheel v 0.1435 m/s (command 0.15), SDK moved 0.311 m in 2 s
+  left turn: wheels say +15.5 deg, IMU +28.5 deg -> omega_scale 1.835
+[1;31m  omega_scale far from 1 - not saved; check the turn ran freely[0m
+[1;32m  saved config/odom.json[0m

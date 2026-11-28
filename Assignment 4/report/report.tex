@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.2cm,top=2.2cm,bottom=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{xcolor,enumitem,titlesec,graphicx,booktabs,fancyvrb,float,caption,longtable,fancyhdr,array,listings}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\definecolor{soft}{gray}{0.93}
+\definecolor{acc}{HTML}{B00020}
+\definecolor{ckf}{HTML}{2A78D6}\definecolor{codo}{HTML}{EB6834}\definecolor{ctag}{HTML}{1BAF7A}
+\titleformat{\section}{\large\bfseries}{\thesection\quad}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.5em,itemsep=3pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}
+\lfoot{KFUPM Controls \& Instrumentation}\cfoot{\thepage}\rfoot{Prof. Aamer Iqbal Bhatti}
+\emergencystretch=3em
+\sloppy
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,breaklines=true,frame=single,rulecolor=\color{gray},
+        backgroundcolor=\color{soft},showstringspaces=false}
+
+% ======================= EDIT HERE: demonstration video link =======================
+\newcommand{\videolink}{submitted to the official course channel}
+% ====================================================================================
+
+\newcommand{\todo}[1]{\textcolor{acc}{\textbf{[TODO: #1]}}}
+\newcommand{\figorti}[3]{\IfFileExists{#1}{\includegraphics[width=#2\linewidth]{#1}}{\colorbox{soft}{\parbox{\dimexpr#2\linewidth-2\fboxsep}{\centering\vspace{1.2cm}\todo{#3}\vspace{1.2cm}}}}}
+\newcommand{\tabortodo}[2]{\IfFileExists{#1}{\input{#1}}{\todo{#2}}}
+
+% numbers: placeholders first, then the file written by scripts/analyze.py (real robot data only)
+\newcommand{\HaveData}{0}
+\IfFileExists{results_default.tex}{\input{results_default.tex}}{}
+\IfFileExists{results.tex}{\input{results.tex}}{}
+
+\newcommand{\Rot}{\mathcal R}
+\newcommand{\wrapf}{\operatorname{wrap}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries SCE 672: Advanced Robotics}\\[5pt]
+{\large\bfseries Project Phase 4: Extended Kalman Filter for Robot Localization ---\\ Odometry Prediction and Bearing-to-Tag Correction}
+\end{center}
+\noindent\textbf{Student:} Ameen Ur Rehman (202527430)\\
+\textbf{Instructor:} Prof. Aamer Iqbal Bhatti\\
+\textbf{Institution:} King Fahd University of Petroleum \& Minerals\\
+\textbf{Code and data:} \url{https://github.com/AmeenUrRehman/RoboMaster-Advanced-Robotics} (folder \texttt{Assignment 4})\\
+\textbf{Video:} \videolink
+\par\vspace{2pt}\noindent\rule{\linewidth}{0.8pt}
+
+\begin{abstract}\noindent
+A DJI RoboMaster EP Core, controlled from Ubuntu~24.04 through the RoboMaster Python SDK over the USB cable, drives \CfgPath\,m in a straight line past an upright AprilTag (Tag~3, \texttt{tag36h11}, 15\,cm) standing at a known place beside the path.
+An extended Kalman filter (EKF) estimates the robot's position and heading with the five-state model of the course, $\bm x=[p_x,\,p_y,\,\theta,\,v,\,\omega]^\top$.
+The \emph{prediction} uses the unicycle motion model (11A) with covariance propagation $\bar P=FPF^\top+Q$ (13B.3) and the wheel-encoder speeds as a direct reading of $v$ and $\omega$ (11B).
+The \emph{correction} uses the camera bearing to the tag (12A) with the Kalman gain (13A.4) and the covariance correction (13A.5); no ad hoc factor shrinks $P$.
+The experiment was run ten times under the same conditions, and \ResN{} trials are valid: one was excluded because the tag had been moved and the room had become dark. In every trial the final position from odometry alone and from the EKF is compared with the tape-measured final position in the same frame.
+The mean position error is \ResEkfMean\,cm for the EKF and \ResOdoMean\,cm for odometry alone. The EKF one-sigma bounds $\sqrt{P_{xx}}$, $\sqrt{P_{yy}}$ contain the error in $x$ in \ResInXOne{} of \ResN{} trials and in $y$ in \ResInYOne{} of \ResN{}.
+In position the EKF did not do better than odometry on average. It does remove the odometry heading drift (\ResHeadEkf$^\circ$ against \ResHeadOdo$^\circ$ mean difference from the IMU), but small systematic errors in the tag position and start pose leave a sideways bias that its covariance does not account for. All numbers in the results come from logged robot runs and tape measurements. The simulator in the repository was used only to test the code.
+\end{abstract}
+
+\subsection*{Summary of results}
+\begin{center}\small
+\begin{tabular}{@{}p{7.4cm}p{8.1cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Result}\\
+\midrule
+Path & straight, \CfgPath\,m, $v_{max}=\CfgVmax$\,m/s, start pose $(0,0,0)$\\
+Tag position given to the filter & $(m_x,m_y)=(\CfgTagX,\ \CfgTagY)$\,m in the world frame\\
+Trials used & \ResN\\
+Mean position error $|e|$, EKF / odometry only & \textbf{\ResEkfMean\,cm} / \textbf{\ResOdoMean\,cm}\\
+Mean $|e_x|$, EKF / odometry & \ResEkfXMean\,cm / \ResOdoXMean\,cm\\
+Mean $|e_y|$, EKF / odometry & \ResEkfYMean\,cm / \ResOdoYMean\,cm\\
+Mean EKF final $1\sigma$: $\sigma_x$, $\sigma_y$ & \ResSigXMean\,cm, \ResSigYMean\,cm\\
+Errors inside $1\sigma$ / $2\sigma$ & $x$: \ResInXOne/\ResN{} and \ResInXTwo/\ResN; $y$: \ResInYOne/\ResN{} and \ResInYTwo/\ResN\\
+Bearing readings used per trial (mean), tag seen while moving & \ResNbear, \ResDetect\,\%\\
+Bearing noise $R$, odometry noise & $\sigma_\phi=\CfgSigB^\circ$; $\sigma_v=\CfgSigOv$\,m/s, $\sigma_\omega=\CfgSigOw$\,rad/s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =====================================================================================================
+\section{Problem and approach}
+The robot starts at a known pose, drives straight for \CfgPath\,m and stops. A tag stands beside the path, ahead of the robot and to its left. The camera sees it during the whole run (Fig.~\ref{fig:layout}). The filter knows the position of the tag. It does not know where the robot is, apart from the start pose and its uncertainty $P_0$.
+
+Two sources of information are fused:
+\begin{itemize}
+\item \textbf{Prediction} (motion model and odometry). Between two camera frames the state moves with the unicycle model of Lecture 11A. The four wheel encoders give the body speed $v$ and turn rate $\omega$. They are used as a direct reading of the last two states (Lecture 11B). Odometry alone tracks the motion smoothly but its error grows with distance: wheel slip and the wheel radius error act along the path, and an unmodelled heading drift becomes a sideways error.
+\item \textbf{Correction} (camera bearing). The camera measures the horizontal angle $\phi$ between the robot heading and the line to the tag (Lecture 12A). One bearing is one number, so it cannot fix three pose states at once. It constrains a combination of them: the robot must lie on a line through the tag at that angle. As the robot moves, the line turns, and over the run the readings constrain $x$, $y$ and $\theta$ together. How much each reading moves each state is decided by the Kalman gain, from the current covariance $P$.
+\end{itemize}
+The comparison asked for in the brief is therefore \emph{odometry alone} (prediction only, the same wheel data integrated with the same model) against the \emph{EKF} (prediction plus bearing correction), both against the tape measurement.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=4.6cm,y=4.6cm,>=Latex,font=\small]
+  \draw[gray!60,line width=2pt] (-0.25,0) -- (2.6,0);
+  \node[gray,anchor=west] at (1.9,-0.07) {floor tape line ($y=0$)};
+  \draw[thick] (0.175,-0.17) -- (0.175,0.17) node[above,font=\scriptsize] {start line};
+  \draw[thick,dashed] (1.675,-0.17) -- (1.675,0.17) node[above,font=\scriptsize] {end, $x_f\approx\CfgPath$\,m};
+  \draw[fill=ckf!15,draw=ckf] (-0.175,-0.12) rectangle (0.175,0.12);
+  \fill[ckf] (0,0) circle (0.012) node[below left=-1pt,ckf,font=\scriptsize] {$O$};
+  \draw[->,thick] (0,0) -- (0.3,0) node[below,font=\scriptsize] {$x$};
+  \draw[->,thick] (0,0) -- (0,0.3) node[left,font=\scriptsize] {$y$};
+  \fill[black] (0.095,0) circle (0.008);
+  \draw[fill=ckf!8,draw=ckf,dashed] (1.325,-0.12) rectangle (1.675,0.12);
+  \draw[->,codo,thick] (0.4,-0.24) -- (1.2,-0.24) node[midway,below,font=\scriptsize] {drive \CfgPath\,m, $v_{max}=\CfgVmax$\,m/s};
+  \fill[ctag] (2.475,0.56) rectangle (2.575,0.64); \node[ctag,right,font=\scriptsize] at (2.575,0.60) {tag $(m_x,m_y)$};
+  \draw[ctag,densely dotted] (0.095,0) -- (2.525,0.60);
+  \draw[ctag,densely dotted] (1.595,0) -- (2.525,0.60);
+  \draw[->,ctag] (0.6,0) arc (0:13.9:0.5) node[pos=0.6,right,font=\scriptsize] {$\phi$};
+  \draw[<->] (0.175,-0.36) -- (2.525,-0.36) node[midway,below,font=\scriptsize] {\CfgTagAlong\,cm};
+  \draw[densely dashed,gray] (2.525,-0.38) -- (2.525,0.56);
+  \draw[<->] (2.7,0) -- (2.7,0.60) node[midway,right,font=\scriptsize] {\CfgTagLeft\,cm};
+\end{tikzpicture}
+\caption{Experiment layout, seen from above (drawn to scale for the taped layout). World frame $W$: origin at the chassis centre at the start, $x$ along the floor line, $y$ to the left, $\theta$ anticlockwise. The black dot is the camera, \CfgCam\,cm ahead of the chassis centre. The bearing $\phi$ is measured from the robot heading to the tag, anticlockwise positive.}
+\label{fig:layout}
+\end{figure}
+
+% =====================================================================================================
+\section{Method}
+\subsection{Software overview}
+The code is plain Python on the DJI RoboMaster SDK (no ROS), in the package \texttt{rm\_ekf}:
+\begin{itemize}
+\item \texttt{models.py}: the process model $f$, its Jacobians $F$ and $G$, the odometry matrix $H_{odom}$, the bearing model $h$ and its Jacobian $H_\phi$, and the angle wrap (12B.3).
+\item \texttt{ekf.py}: the filter class \texttt{EKF5} with \texttt{predict} (13B.3), \texttt{update\_odom} and \texttt{update\_bearing} (13A.4, 13A.5), the noise models $Q$ and $R$, and dead reckoning for odometry alone.
+\item \texttt{tag.py}: AprilTag detection with OpenCV and the bearing from the tag pose.
+\item \texttt{robot\_io.py}: the robot interface (camera frames, ESC wheel speeds, IMU and gimbal angles for logging, drive commands), and a simulator with the same interface that was used only to test the code.
+\item \texttt{trial.py}: one trial (WAIT $\to$ DRIVE $\to$ BRAKE $\to$ SETTLE). Every loop logs the raw inputs and the filter state to \texttt{logs/trials/trial\_NN.csv}.
+\item \texttt{replay.py}: runs the filter again offline from the logged inputs. Used for the optional investigation.
+\item \texttt{run\_trials.py}: the session driver (layout, check, odometry check, trials, tape entry, report).
+\end{itemize}
+
+\subsection{State and motion model (Lecture 11A)}
+The state is $\bm x=[p_x,\,p_y,\,\theta,\,v,\,\omega]^\top$ and the input is the commanded acceleration $\bm u=[a,\,\alpha]^\top$. One Euler step of length $\Delta t$ (the time between two loop cycles) is
+\begin{equation}
+\bar{\bm\mu}=f(\bm\mu,\bm u)=\begin{bmatrix}p_x+v\cos\theta\,\Delta t\\ p_y+v\sin\theta\,\Delta t\\ \theta+\omega\,\Delta t\\ v+a\,\Delta t\\ \omega+\alpha\,\Delta t\end{bmatrix},\qquad
+F=\frac{\partial f}{\partial \bm x}=\begin{bmatrix}1&0&-v\sin\theta\,\Delta t&\cos\theta\,\Delta t&0\\0&1&v\cos\theta\,\Delta t&\sin\theta\,\Delta t&0\\0&0&1&0&\Delta t\\0&0&0&1&0\\0&0&0&0&1\end{bmatrix}.
+\end{equation}
+$F$ is evaluated at the mean \emph{before} it moves, and $\theta$ is wrapped after every step. The commanded acceleration $a$ comes from the speed profile sent to the robot (ramp up at 0.25\,m/s$^2$, cruise at \CfgVmax\,m/s, ramp down at 0.40\,m/s$^2$). $\alpha=0$ because the robot is commanded to drive straight.
+
+\subsection{Covariance propagation (13B.3)}
+\begin{equation}
+\bar P = F\,P\,F^\top + Q. \tag{13B.3}
+\end{equation}
+$FPF^\top$ carries the uncertainty the estimate already had through the motion. For example, the heading uncertainty turns into sideways position uncertainty through the entry $v\cos\theta\,\Delta t$. $Q$ adds what this step adds (Section~\ref{sec:QR}).
+
+\subsection{Wheel odometry as a reading (Lecture 11B)}
+The SDK reports the four ESC speeds $w_i$ (rpm) at 10\,Hz. With the mecanum wheel radius $r_w=0.05$\,m and half wheel base plus half track $l_x+l_y=0.20$\,m,
+\begin{equation}
+v_{odom}=\frac{r_w}{4}\sum_i s_i\,w_i,\qquad
+\omega_{odom}=k_\omega\,\frac{r_w}{4(l_x+l_y)}\sum_i c_i\,s_i\,w_i ,
+\end{equation}
+where $s_i=\pm1$ turns each raw speed into forward-positive and $c_i=+1$ for right wheels, $-1$ for left wheels. The signs were identified on the robot by \texttt{run\_trials.py odomcal}, which drives 0.3\,m forward and turns $30^\circ$ left and back: $s=\CfgEscSign$, $c=\CfgEscSide$. The same run compared the wheel $\omega$ with the IMU: the wheels gave $14.0^\circ$/s for a $15^\circ$/s command, and the IMU turned $28.5^\circ$ for a commanded $30^\circ$. These agree to within about 2\,\%, so $k_\omega=\CfgOmegaScale$ was kept. The IMU is used only for this check and as a logged heading reference in the discussion. It is never fed to the filter.
+
+Each new wheel reading $\bm z_{odom}=[v_{odom},\,\omega_{odom}]^\top$ is a linear measurement of the last two states,
+$H_{odom}=\begin{bmatrix}0&0&0&1&0\\0&0&0&0&1\end{bmatrix}$, with noise $R_{odom}=\operatorname{diag}(\sigma_v^2,\sigma_\omega^2)$. It is applied with the same (13A.4)--(13A.5) as the bearing. \emph{Odometry alone}, the comparison method, integrates the same $(v_{odom},\omega_{odom})$ with the same unicycle, with no camera and no covariance.
+
+\subsection{The bearing measurement (Lecture 12A) and its Jacobian}
+The camera sits $c=\CfgCam$\,cm ahead of the chassis centre on the centre line, at $(c_x,c_y)=(p_x+c\cos\theta,\ p_y+c\sin\theta)$. With $\Delta x=m_x-c_x$, $\Delta y=m_y-c_y$ and $q=\Delta x^2+\Delta y^2$,
+\begin{equation}
+h(\bm x)=\operatorname{atan2}(\Delta y,\Delta x)-\theta,\qquad
+H_\phi=\frac{\partial h}{\partial \bm x}=\Bigl[\ \frac{\Delta y}{q},\ \ -\frac{\Delta x}{q},\ \ -1-\frac{c\,(\Delta x\cos\theta+\Delta y\sin\theta)}{q},\ \ 0,\ \ 0\ \Bigr].
+\end{equation}
+With $c=0$ this is the second row of (12A.1)--(12A.2). The extra term in the $\theta$ entry appears because turning the robot also moves the camera sideways on its lever arm. $H_\phi$ was checked against central differences in the tests. Its zeros in the $v$ and $\omega$ columns mean that the bearing corrects the speeds only through their correlation with the pose in $P$.
+
+\textbf{From the image to $\phi$.} OpenCV detects the tag (\texttt{tag36h11}, ID 3) and \texttt{solvePnP} (IPPE square) gives the tag centre $\bm t=(t_x,t_y,t_z)$ in the camera optical frame ($x$ right, $y$ down, $z$ forward), using the nominal 720p intrinsic matrix also used in Phase~3. The camera may look down by a pitch $p$, so the horizontal bearing, anticlockwise positive, is
+\begin{equation}
+\phi_{meas}=\operatorname{atan2}\bigl(-t_x,\ t_z\cos p-t_y\sin p\bigr).
+\end{equation}
+At connection the gimbal is put in chassis-lead mode and re-centred, so the camera points along the chassis. The pitch $p=\CfgPitch^\circ$ is the gimbal pitch read at the check. The gimbal angles relative to the chassis are logged in every cycle.
+
+\textbf{Innovation and angle wrap (12B).} The innovation is wrapped, $e=\wrapf(z-h(\bar{\bm\mu}))$ with $\wrapf(a)=\operatorname{atan2}(\sin a,\cos a)$, so that an angle near $\pm\pi$ never produces a $2\pi$ jump. A reading is used only if its normalised innovation squared $e^2/S$ is below \CfgGate{} (a 4-sigma gate). The gate guards against a wrong detection. Every gated reading is counted in the results.
+
+\subsection{Kalman gain and covariance correction (13A.4, 13A.5)}
+For every accepted reading (bearing or odometry), with its $H$ and $R$:
+\begin{align}
+S &= H\bar P H^\top + R, & K &= \bar P H^\top S^{-1} \tag{13A.4}\\
+\bm\mu &= \bar{\bm\mu}+K\,e, & P &= \bar P - K H \bar P \tag{13A.5}
+\end{align}
+For the bearing, $S$ is a $1\times1$ number and $K$ is a $5\times1$ column. Each entry of $K$ says how far one state moves per radian of bearing innovation. $P$ is corrected only by (13A.5). There is no shrink factor or other ad hoc change. After every update $P$ is symmetrised, $P\leftarrow\frac12(P+P^\top)$, which only removes round-off. The tests check the implementation against the worked numbers of Lectures 13A and 13B, for example $p_{yy}$: $0.06000\to0.04071$ on the first reading.
+
+\subsection{One filter cycle}
+Each loop cycle runs on one camera frame. In the trials the loop ran at \ResLoopMin--\ResLoopMax\,Hz, limited by tag detection on the laptop and the video recording:
+\begin{enumerate}
+\item predict over $\Delta t$ with the commanded $(a,\alpha)$: mean by $f$, covariance by (13B.3);
+\item if a new wheel reading arrived (10\,Hz), correct with $\bm z_{odom}$;
+\item if the tag is detected in the frame, correct with the bearing.
+\end{enumerate}
+The inputs of every cycle are logged ($\Delta t$, $a$, the wheel reading, the bearing). The offline replay therefore runs exactly the same \texttt{step()} on the same data. The test \texttt{test\_replay\_reproduces\_online\_filter} checks this, and in the optional-study trial the replay differs from the online filter by \OptReplayDiff\,mm at the end.
+
+\subsection{Trial sequence}
+\begin{enumerate}
+\item \textbf{WAIT} (at least 1.5\,s, until the tag has been seen in 10 frames, at most 7.5\,s): the robot stands on the start mark at the known pose $(0,0,0)$. The filter runs its predictions and the $v=\omega=0$ wheel readings. The bearings are compared with the value expected at the known start pose. If the tag was seen in fewer than 10 frames, or if the median of these differences is larger than $4^\circ$ (robot not on the mark, or tag moved), the trial is aborted before the robot moves. In trials 1--4 the waiting bearings were also fused into the filter. After trial~4 this was stopped, because the start pose is given and a stale first frame could tilt the heading. Re-running trials 1--4 offline with the final rule changes their final positions by at most 0.1\,cm. The table reports the values computed online.
+\item \textbf{DRIVE}: straight, commanded $\omega=0$, speed ramped to \CfgVmax\,m/s.
+\item \textbf{BRAKE}: ramp down at 0.40\,m/s$^2$, started when the EKF says $p_x\ge L-v^2/(2a_{dec})-v\,t_{lead}$, so the robot aims to stop at $p_x=L=\CfgPath$\,m.
+\item \textbf{SETTLE} (1.5\,s): the robot stands still while the filter keeps running. The final EKF state and $P$ are the reported estimate.
+\end{enumerate}
+
+% =====================================================================================================
+\section{Noise covariances $Q$ and $R$ and how they were chosen}\label{sec:QR}
+In the course notation $Q$ is the motion noise and $R$ the sensor noise. Every term of $Q$ is written as a \emph{rate}, per metre driven ($\Delta s=|v|\Delta t$) or per second. The total added over a run therefore does not depend on how fast the loop runs, and the test \texttt{test\_Q\_independent\_of\_loop\_rate} checks this.
+\begin{equation}
+Q=G\,Q_u\,G^\top+\begin{bmatrix}Q_{xy} & 0 & 0\\ 0 & q_{\theta,m}\Delta s+q_{\theta,s}\Delta t & 0\\ 0&0&0_{2\times2}\end{bmatrix},\qquad
+Q_{xy}=\Rot(\theta)\begin{bmatrix}q_\parallel\Delta s&0\\0&q_\perp\Delta s\end{bmatrix}\Rot(\theta)^\top+q_p\,\Delta t\,I_2,
+\end{equation}
+with $G=\partial f/\partial\bm u$ (zero except $G_{41}=G_{52}=\Delta t$) and $Q_u=\operatorname{diag}(\sigma_a^2,\sigma_\alpha^2)$.
+
+\begin{center}\small
+\begin{tabular}{@{}p{1.7cm}p{3.2cm}p{10.6cm}@{}}
+\toprule
+Term & Value & Meaning and how it was chosen\\
+\midrule
+$q_\parallel$ & $\CfgQalong$\,m$^2$/m & slip along the heading. Over the \CfgPath\,m run it gives $\sqrt{q_\parallel L}=1.5$\,cm, i.e.\ 1\,\% of the distance: mecanum roller slip plus the error of the nominal 50\,mm wheel radius, which was not calibrated against the tape (that would hide what odometry alone really does).\\
+$q_\perp$ & $\CfgQcross$\,m$^2$/m & sideways slip of the mecanum rollers, half of $q_\parallel$ in sigma: 0.8\,cm over the run.\\
+$q_{\theta,m}$ & $\CfgQthm$\,rad$^2$/m & heading random walk while driving: $1.0^\circ$ over 1\,m. The EP is driven open loop in heading (commanded $\omega=0$), and small differences between wheels turn it. This term lets the sideways error grow.\\
+$q_{\theta,s}$, $q_p$ & $\CfgQths$\,rad$^2$/s, $\CfgQpose$\,m$^2$/s & small floors, so that $P$ never stops growing while the robot stands (13B slide 16: if $Q$ is too small the gain dies).\\
+$\sigma_a$, $\sigma_\alpha$ & \CfgSigA\,m/s$^2$, \CfgSigAl\,rad/s$^2$ & $Q_u$: the commanded acceleration is not delivered exactly (the chassis follows the speed command with a lag and its own acceleration limit). Large compared with the 0.25\,m/s$^2$ ramp, so the 10\,Hz wheel readings, not the command, set $v$ and $\omega$ (13B slide 12).\\
+\midrule
+$R_\phi=\sigma_\phi^2$ & $\sigma_\phi=\CfgSigB^\circ$ ($\CfgRb$\,rad$^2$) & bearing noise. The random scatter at rest is small, \CfgBearingStdRest$^\circ$ (standard deviation over 8\,s at the check). $R$ is set much larger because the dominant bearing errors are not this scatter but slowly varying ones: motion blur, the frame latency while moving, the gimbal centring and the intrinsic matrix. At the start the median bearing differed from the value predicted by the taped layout by \CfgBearingCheck$^\circ$. Readings close in time are therefore correlated, and a smaller $R$ would make the filter over-confident.\\
+$R_{odom}$ & $\sigma_v=\CfgSigOv$\,m/s, $\sigma_\omega=\CfgSigOw$\,rad/s & wheel reading noise, from the ESC speeds read at rest before the trials: each wheel jitters by up to $\pm9$\,rpm (standard deviation about 5\,rpm), which gives about 0.013\,m/s in $v$ and 0.065\,rad/s in $\omega$ per reading. A deadband of 10\,rpm per wheel makes a standing wheel read exactly zero (a wheel turns about 38\,rpm at 0.2\,m/s). The systematic part (slip) is in $Q$.\\
+$P_0$ & $\sigma_{xy}=\CfgSigZxy$\,m, $\sigma_\theta=\CfgSigZth^\circ$, $\sigma_v=\CfgSigZv$, $\sigma_\omega=\CfgSigZw$ & placing the robot on the taped start mark by hand, at rest.\\
+\bottomrule
+\end{tabular}
+\end{center}
+$Q$ and $R$ were fixed \emph{before} the measured trials and were not changed afterwards. The simulator was used to check that the code runs and that the filter behaves sensibly. It was not used to tune values to the result.
+
+% =====================================================================================================
+\section{Experimental setup and procedure}
+\begin{itemize}
+\item \textbf{Robot}: DJI RoboMaster EP Core, USB cable (RNDIS, 192.168.42.2), camera at 720p, gimbal locked to the chassis.
+\item \textbf{Tag}: Tag~3 (\texttt{tag36h11}, black square 15.0\,cm) printed on A4, upright on a stand, its centre roughly at camera height, turned to face the middle of the path.
+\item \textbf{Floor}: a straight tape line along the path, under the chassis centre line at the start, and a start line across it touching the front armour. Robot dimensions and layout (\CfgMeasured): chassis centre to front armour face \CfgFront\,cm, to rear face \CfgRear\,cm; camera \CfgCam\,cm ahead of the centre; tag centre \CfgTagAlong\,cm past the start line along the floor line and \CfgTagLeft\,cm to its left. In $W$ the tag is at $(m_x,m_y)=(\CfgTagX,\ \CfgTagY)$\,m.
+\item \textbf{Start conditions} (the same in every trial): front armour face on the start line, the centre marks on the front and rear armour over the floor line, so the start pose is $(0,0,0)$. The robot is at rest, the tag is in view, and the path is \CfgPath\,m.
+\item \textbf{Final pose (independent measurement)}: after the robot stopped, and without touching it, three tape readings were taken. $x_f$ is the distance along the floor line from the start line to the front armour, read on a tape measure laid along the line (1\,cm resolution). For the sideways position, the distances from a fixed reference on the floor to the front and to the rear of the robot were read, at the start mark (30\,cm and 26\,cm) and again at the end. $y_f$ and $y_r$ are the \emph{changes} from the start readings (left positive). Using only changes cancels any fixed offset of the two measured points. It assumes that the reference runs parallel to the path, which the small changes ($\le5$\,cm after 1.5\,m) support. In trial~1, the front and rear centre marks were read directly against the floor line ($0$ and $0$). With $a$ and $b$ the centre-to-front and centre-to-rear distances,
+\begin{equation}
+\theta_{true}=\arcsin\frac{y_f-y_r}{a+b},\qquad x_{true}=a+x_f-a\cos\theta_{true},\qquad y_{true}=y_f-a\sin\theta_{true}.
+\end{equation}
+This is the chassis centre in the same frame $W$ as both estimates.
+\end{itemize}
+
+\subsection{What happened during the session}
+All of this is in \texttt{logs/session/} and \texttt{logs/tape\_notes.txt}:
+\begin{itemize}
+\item \textbf{Check and odometry check} before the trials. At rest the bearing scattered by \CfgBearingStdRest$^\circ$, and it agreed with the taped layout to within \CfgBearingCheck$^\circ$. The odometry check found that all four ESC signs were opposite to the defaults, and corrected them before any trial.
+\item \textbf{Ten trials}, plus six attempts that the start check stopped \emph{before the robot moved}: one because the video stream was slow to start (the wait was then extended until 10 tag frames), three because the tag had been moved (bearing $4.4^\circ$ off), one because the robot was being handled during the wait, and one because the room had become too dark to detect the tag (camera image in \texttt{logs/captures/}).
+\item \textbf{Trial 6 was declared invalid} for reasons recorded in the session log, which do not depend on its error. The tag had been moved after trial~5 and was put back by hand (its start check was $+2.2^\circ$ against about $0^\circ$ before). The room had also become dark, so the tag was seen in only 16\,\% of the moving frames. The lights were switched on for trials 7--10. Trial~6 is kept in \texttt{logs/trials\_invalid/}.
+\item \textbf{Start checks}: $-0.4^\circ$ to $+0.1^\circ$ in trials 1--5 and 7, but $-1.8^\circ$, $-2.2^\circ$ and $-1.9^\circ$ in trials 8--10. The tag (or the placement of the robot) shifted slightly after trial~7, inside the $4^\circ$ limit. This matters for the discussion below.
+\item \textbf{Trial 4} is kept. Its start check ($-0.4^\circ$) shows nothing wrong with the setup. However, its tape reading disagrees with the camera at the end by $10^\circ$ of bearing, which is discussed below.
+\end{itemize}
+
+% =====================================================================================================
+\section{Error calculation}
+For trial $i$ and method $k\in\{\text{EKF},\ \text{odometry}\}$:
+\begin{equation}
+e_{x,i}=\hat x_i-x_{true,i},\qquad e_{y,i}=\hat y_i-y_{true,i},\qquad |e_i|=\sqrt{e_{x,i}^2+e_{y,i}^2},\qquad \overline{|e|}=\frac1N\sum_{i=1}^N|e_i|.
+\end{equation}
+The EKF uncertainty at the end is $\sigma_x=\sqrt{P_{xx}}$, $\sigma_y=\sqrt{P_{yy}}$, taken from the final $P$. The consistency check counts how many trials have $|e_{x,i}|\le\sigma_{x,i}$ (and $\le2\sigma_{x,i}$), and the same for $y$. For a consistent Gaussian estimate about 68\,\% and 95\,\% would be expected. The normalised RMS error $\sqrt{\frac1N\sum(e_{x,i}/\sigma_{x,i})^2}$ should be near 1.
+
+% =====================================================================================================
+\section{Results}
+\subsection{Trial table}
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{\tabortodo{tab_trials.tex}{trial table from scripts/analyze.py}}
+\caption{Final position of each trial in the world frame $W$. Odometry only, EKF and the tape measurement; errors $e=\text{estimate}-\text{tape}$; EKF final one-sigma $\sigma_x=\sqrt{P_{xx}}$, $\sigma_y=\sqrt{P_{yy}}$. Last row: mean absolute values.}
+\label{tab:trials}
+\end{table}
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & EKF & Odometry only\\
+\midrule
+Mean position error $\overline{|e|}$ & \textbf{\ResEkfMean\,cm} & \textbf{\ResOdoMean\,cm}\\
+Largest $|e|$ & \ResEkfMax\,cm & \ResOdoMax\,cm\\
+$e_x$: mean (bias), RMS & \ResEkfXBias, \ResEkfXRms\,cm & \ResOdoXBias, \ResOdoXRms\,cm\\
+$e_y$: mean (bias), RMS & \ResEkfYBias, \ResEkfYRms\,cm & \ResOdoYBias, \ResOdoYRms\,cm\\
+$|e_x|\le\sigma_x$, $\le2\sigma_x$ & \ResInXOne/\ResN, \ResInXTwo/\ResN & --\\
+$|e_y|\le\sigma_y$, $\le2\sigma_y$ & \ResInYOne/\ResN, \ResInYTwo/\ResN & --\\
+normalised RMS $e_x/\sigma_x$, $e_y/\sigma_y$ & \ResRatioX, \ResRatioY & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+Tape-measured final position over the trials: $x_{true}=\ResTrueX$\,m (SD \ResTrueXsd\,cm), $y_{true}=\ResTrueY$\,cm (SD \ResTrueYsd\,cm). On average \ResNbear{} bearing readings were used per trial, the tag was detected in \ResDetect\,\% of the frames while moving, and \ResGated{} readings were gated out in all trials together. The mean NIS over the moving part was \ResNis.
+
+\subsection{Estimated trajectories}
+\begin{figure}[H]\centering
+\figorti{../figures/fig_traj.png}{0.98}{trajectory figure}
+\caption{EKF (blue) and odometry-only (orange) trajectories of all trials, with the tape-measured final positions ($\times$). Note the different scales: $x$ in metres, $y$ in centimetres.}
+\end{figure}
+\begin{figure}[H]\centering
+\figorti{../figures/fig_ends.png}{0.98}{end-point figure}
+\caption{Final position of each trial relative to its tape measurement (origin). Blue dot: EKF, with its $1\sigma$ and $2\sigma$ boxes from $\sqrt{P_{xx}}$ and $\sqrt{P_{yy}}$. Orange square: odometry only.}
+\end{figure}
+
+\subsection{Errors against the reported uncertainty}
+\begin{figure}[H]\centering
+\figorti{../figures/fig_sigma.png}{0.98}{sigma figure}
+\caption{The EKF error in $x$ and $y$ of each trial (blue dots) inside its own $\pm1\sigma$ and $\pm2\sigma$ band. Orange: the odometry-only error, for scale.}
+\end{figure}
+
+\subsection{One trial in detail}
+\begin{figure}[H]\centering
+\figorti{../figures/fig_detail.png}{0.98}{detail figure}
+\caption{Trial \OptTrial{} (the trial with the median EKF error). Top: $x$ and $y$ of the EKF and of odometry alone. Bottom left: the measured bearing and the filter's prediction $h(\bar{\bm\mu})$. Bottom right: $\sigma_x$, $\sigma_y$ and $\sigma_\theta$ over time.}
+\end{figure}
+
+% =====================================================================================================
+\section{Discussion}
+\subsection{EKF against odometry alone}
+Over the \ResN{} valid trials the mean position error is \ResEkfMean\,cm for the EKF and \ResOdoMean\,cm for odometry alone. \textbf{In position, the EKF did not do better than odometry on average.} The two methods fail in different ways:
+\begin{itemize}
+\item \textbf{Along the path ($x$)} both are good and almost equal (mean $|e_x|$ \ResEkfXMean{} and \ResOdoXMean\,cm). The wheels measure distance well, and the bearing adds little $x$ information until the end of the run.
+\item \textbf{Heading.} Odometry alone integrates the wheel $\omega$, whose readings scatter by about 0.06\,rad/s. Its final heading differs from the IMU heading change (logged, never used by the filter) by \ResHeadOdo$^\circ$ on average, and by up to \ResHeadOdoMax$^\circ$. The EKF heading differs from the IMU by only \ResHeadEkf$^\circ$. In 8 of the 9 trials the EKF heading is closer to the IMU than the odometry heading. The exception is trial~5, where odometry happened to be within $1.1^\circ$. This is the clearest effect of the correction step.
+\item \textbf{Sideways ($y$).} The odometry heading error turns into a sideways drift, mostly to the right (bias \ResOdoYBias\,cm). The EKF removes that drift but has a bias of its own, to the left (\ResEkfYBias\,cm). Trial~7 shows the method working as intended: good light, the tag exactly in place (start check $-0.4^\circ$), an EKF error of 1.2\,cm against 9.2\,cm for odometry. In trials 8--10 the start check was about $-2^\circ$, and the EKF ended 4.7--5.1\,cm too far left in each. A tag that is not where the filter is told it is (or a start pose that is not the one assumed) biases every bearing prediction the same way. The filter cannot detect this, and it moves the estimate accordingly: a $2^\circ$ bearing offset at 1.1--2.5\,m corresponds to 4--8\,cm sideways.
+\item \textbf{Trial 4} has the largest EKF error (12.6\,cm). At the end of that run the camera saw the tag at $26.4^\circ$, while the tape position would give $36.7^\circ$. With the IMU heading, the bearing implies the robot was about 15\,cm left of the line, but the tape says 1.5\,cm right. Either the robot slid sideways (mecanum rollers allow this without turning, and the IMU shows almost no turn), or the sideways tape reading of that trial is wrong. Both explanations are possible from the logs. The trial is kept and reported as measured.
+\end{itemize}
+
+\subsection{Role of the bearing measurement, the Kalman gain and the covariance}
+\textbf{Bearing.} A single bearing gives one number. At the start the tag is about 2.5\,m away and $14^\circ$ to the left, and $H_\phi$ has $|\partial\phi/\partial y|=\Delta x/q\approx0.39$\,rad/m but only $\partial\phi/\partial x=\Delta y/q\approx0.10$\,rad/m. The bearing is therefore four times more sensitive to a sideways error than to an along-path error, and it is most sensitive to the heading ($\partial\phi/\partial\theta\approx-1$). Near the end of the path the tag is about 1.1\,m away and $34^\circ$ to the side, and $\partial\phi/\partial x$ rises to about 0.53\,rad/m. The along-path position becomes observable mainly in the last part of the run, while the sideways position and heading are corrected throughout.
+
+\textbf{Gain.} $K=\bar PH^\top S^{-1}$ distributes one bearing innovation over the states in proportion to how uncertain each state is \emph{and} how strongly it is correlated with the bearing. A bearing error caused by heading drift and one caused by sideways drift look the same in a single reading. $P$ holds the correlation between $\theta$ and $y$ that the motion has built ($F$ couples them through $v\cos\theta\,\Delta t$), so the gain moves both in the right ratio.
+
+\textbf{Covariance.} Without propagation (13B.3) the covariance would only shrink with every reading (13A.5). The filter would report a confidence it does not have, and it would never learn the $\theta$--$y$ correlation that tells the gain where an innovation came from (Section~\ref{sec:opt}). With propagation $P$ grows by $Q$ while the robot drives and shrinks at each bearing. The final $\sigma_x$ is larger than $\sigma_y$ because the geometry corrects $x$ weakly.
+
+\subsection{Is the reported uncertainty consistent with the errors?}
+\textbf{In $x$ the uncertainty is consistent.} \ResInXOne{} of \ResN{} errors lie inside $1\sigma_x$ and \ResInXTwo{} of \ResN{} inside $2\sigma_x$, and the normalised RMS error is \ResRatioX. For a consistent filter about 68\,\% (6 of 9) would be expected inside $1\sigma$. With only \ResN{} trials, anything from about 4 to 9 is within two standard deviations of that binomial count, so \ResInXOne/\ResN{} is a normal outcome. If anything, $\sigma_x$ is slightly cautious.
+
+\textbf{In $y$ the uncertainty is not consistent.} Only \ResInYOne{} of \ResN{} errors lie inside $1\sigma_y$ (and \ResInYTwo{} inside $2\sigma_y$). The normalised RMS error is \ResRatioY, where 1 is expected, and the reported $\sigma_y\approx\ResSigYMean$\,cm is several times smaller than the observed errors. Even with \ResN{} trials this cannot be chance: for a consistent filter, 3 or fewer of 9 inside $1\sigma$ has a probability of about 3\,\%, and none of the six errors outside $1\sigma$ is even inside $2\sigma$. The reason is that $P$ describes only the errors in the model: random wheel slip in $Q$, and random bearing noise in $R$. The errors that dominate $y$ are \emph{systematic}: the tag position and the start pose, which the filter takes as exact, plus the tape reading itself (1\,cm resolution, so about 0.3\,cm, and the uncertain trial~4). Every bearing then pulls the same way, and the filter becomes more confident with each one. Its mean NIS of \ResNis{} (expected 1) shows that the bearings agreed with the filter's prediction much better than $R$ assumes. The scatter that $R$ was sized for is small, and the bias it was meant to cover is not random, so $R$ cannot represent it. Two changes would make $\sigma_y$ honest: adding the tag position to the state with its taping uncertainty, which is the step towards SLAM, or adding a fixed covariance for the tag and start pose to $P_0$.
+
+\subsection{Possible sources of error}
+\begin{itemize}
+\item \textbf{Tag position and robot dimensions} are taped to about $\pm0.5$\,cm. An error in $(m_x,m_y)$ biases every bearing prediction in the same way. The filter cannot detect it, and it moves the EKF estimate together with the tag.
+\item \textbf{Camera model}: the intrinsic matrix is the nominal 720p one and lens distortion is not modelled. A pixel of error at the tag centre is about $0.09^\circ$. The gimbal centring sets the zero of the bearing.
+\item \textbf{Latency and motion blur}: the bearing is used as if it described the current pose. At 0.2\,m/s near the end of the path the bearing changes by about $6^\circ$/s, so a frame 50\,ms old is about $0.3^\circ$ out.
+\item \textbf{Wheel odometry}: mecanum roller slip and the nominal wheel radius make $v_{odom}$ biased. This shows directly as the $x$ error of odometry alone.
+\item \textbf{Tape measurement of the final pose}: the readings were taken to 1\,cm, which gives a standard deviation of about 0.3\,cm per reading. The sideways position uses differences from the start readings, so two readings enter each value. The heading from $y_f-y_r$ over the \CfgFront+\CfgRear\,cm baseline comes in steps of $1.6^\circ$, so the IMU heading change is used as the heading reference instead (Section 7.1).
+\item \textbf{Linearisation}: $H_\phi$ is evaluated at the predicted mean. With centimetre errors at a range of 0.7 to 2\,m the neglected second-order terms are small.
+\end{itemize}
+
+% =====================================================================================================
+\section{Optional investigation: without covariance propagation}\label{sec:opt}
+The logged inputs of trial \OptTrial{} were run through the filter twice: once complete, and once with the time update of $P$ left out ($\bar P=P$, so (13B.3) is skipped) while the mean prediction and the measurement corrections (13A.4)--(13A.5) are kept.
+
+\begin{figure}[H]\centering
+\figorti{../figures/fig_gain.png}{0.98}{gain figure}
+\caption{Kalman gain components $K_x$ and $K_y$ (the first two entries of the bearing gain, in metres per radian of innovation) against the bearing reading number, for the complete EKF and without covariance propagation.}
+\end{figure}
+\begin{figure}[H]\centering
+\figorti{../figures/fig_noprop_sigma.png}{0.98}{sigma without propagation}
+\caption{$\sigma_x$ and $\sigma_y$ over the same trial, with and without covariance propagation (log scale).}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Trial \OptTrial & complete EKF & no covariance propagation\\
+\midrule
+Bearing readings used & \OptFullN & \OptNopN\\
+$K_x$ first / last reading [m/rad] & \OptFullKone{} / \OptFullKlast & \OptNopKone{} / \OptNopKlast\\
+$K_y$ first / last reading [m/rad] & \OptFullKYone{} / \OptFullKYlast & \OptNopKYone{} / \OptNopKYlast\\
+Final error $e_x$, $e_y$ [cm] & \OptFullEx, \OptFullEy & \OptNopEx, \OptNopEy\\
+Final $\sigma_x$, $\sigma_y$ [cm] & \OptFullSx, \OptFullSy & \OptNopSx, \OptNopSy\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{What is different.} Without (13B.3), $P$ never grows: each bearing (13A.5) and each wheel reading only shrinks it. By the end, $\sigma_x$ and $\sigma_y$ are \OptNopSx{} and \OptNopSy\,cm, against \OptFullSx{} and \OptFullSy\,cm for the complete filter. Meanwhile the actual errors are \OptNopEx{} and \OptNopEy\,cm, so the filter reports a confidence it does not have.
+
+\textbf{The gain.} Lecture 13B shows that with a fixed tag and no time update the gain decays reading by reading, as reproduced in the tests ($-0.7788\to-0.1759$ in six readings). Here the gain does not simply decay, because the geometry changes: as the robot approaches the tag, the position part of $H_\phi$ more than doubles (from 0.40 to 0.93\,rad/m in this trial), and for small $P$ the gain is $K\approx PH^\top/R$, so it grows with $H$. The important difference is \emph{how} the gain is distributed:
+\begin{itemize}
+\item In the complete EKF, $FPF^\top$ builds a strong correlation between $\theta$ and $y$ while the robot drives, because a heading error becomes a sideways error. $K_y$ stays small (\OptFullKYone{} at the first reading, \OptFullKYlast{} at the last), and most of each bearing innovation goes into $\theta$, which is the state that really causes the bearing errors.
+\item Without propagation this correlation never forms. $P$ stays nearly diagonal, so the filter cannot tell that a bearing error usually means ``heading'', and it puts much more of it into $y$ ($K_y$ reaches $-0.036$\,m/rad about two-thirds of the way through and ends at \OptNopKYlast). The result is a different, less physical path. The estimate is not worse in every trial, but its covariance no longer describes it.
+\item $K_x$ follows the same trend in both cases until the end of the drive. In the complete filter it peaks when braking starts and then drops sharply as the robot stops: with $v\to0$ the motion no longer adds $x$ uncertainty, and the readings taken close to the tag have pinned $x$. Without propagation it stays high and decays only slowly.
+\end{itemize}
+The time update therefore does two jobs: it keeps $P$ large enough that the camera still matters, and it gives $P$ the correlation structure of the motion, which tells the gain where an innovation came from.
+
+% =====================================================================================================
+\section{Verification}
+\texttt{tests/test\_lecture\_numbers.py} (16 tests, \texttt{pytest}) checks the implementation against the worked numbers printed in the lectures, and checks the project-specific parts:
+\begin{itemize}
+\item 11A: the entries of $F$ for the slide example, $\det F=1$, and $F$ against central differences;
+\item 11B: the wheel-speed update moves $p_x$ by the slide's amount;
+\item 12A: $h$ and $H_\phi$ for tag $(3,1)$ and pose $(1.00,0.40,0.10)$, and $H_\phi$ (with the camera lever arm) against central differences;
+\item 12B: wrap of the innovation across $\pm\pi$;
+\item 13A: $S$, $K$ and the first-reading $p_{yy}$: $0.06000\to0.04071$ from (13A.5), and the matrix identity behind (13A.4)--(13A.5) on the same numbers;
+\item 13B A7: six readings with no time update, the $y$ gain collapses $-0.7788\to-0.1759$ as printed;
+\item 13B: $\bar P=FPF^\top+Q$, for example $\bar P_{yy}=0.04181$, of which $Q$ gave 0.0001;
+\item the tape-to-pose conversion, $Q$ independent of the loop rate, and the offline replay reproducing the online filter.
+\end{itemize}
+
+% =====================================================================================================
+\section{Deliverables}
+\begin{itemize}
+\item Code and all logs: \url{https://github.com/AmeenUrRehman/RoboMaster-Advanced-Robotics}, folder \texttt{Assignment 4}. Per trial: \texttt{logs/trials/trial\_NN.csv} (every filter cycle: inputs and state), \texttt{trial\_NN.mp4} (annotated camera view), and \texttt{logs/trials.csv} (finals and tape values).
+\item Video of the setup and the robot's movement: \videolink.
+\end{itemize}
+
+\appendix
+\section{Raw tape readings and per-trial filter statistics}
+\begin{table}[H]\centering\small
+\resizebox{\linewidth}{!}{\tabortodo{tab_raw.tex}{raw table}}
+\caption{Tape readings ($x_f$, $y_f$, $y_r$), the heading from them and from the estimates, the number of bearing readings used and gated out, the mean normalised innovation squared, and the detection rate while moving.}
+\end{table}
+
+\section{How to run}
+\begin{Verbatim}[fontsize=\small]
+source ~/rm_setup.sh && cd assignment4
+python run_trials.py geometry       # type in the taped layout
+python run_trials.py check          # camera, gimbal, bearing vs layout (robot still)
+python run_trials.py odomcal        # wheel signs + omega scale (robot moves 0.3 m)
+python run_trials.py trials --n 10  # the measured trials, tape asked after each
+python run_trials.py report         # tables, figures, this PDF
+./go.sh usb                         # all of the above in one session
+\end{Verbatim}
+
+\section{Source listing: \texttt{ekf.py}}
+\lstinputlisting[language=Python]{../rm_ekf/ekf.py}
+
+\end{document}
