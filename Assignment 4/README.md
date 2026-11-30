@@ -78,3 +78,6 @@ python run_trials.py sim --n 6        # simulator check of the code (sim_out/)
 python -m pytest -q tests
 ```
 The session skips finished steps, so after an interruption run `./go.sh` again.
+
+## Live demonstration
+`./demo.sh` (USB): check -> one live run -> plot; `./demo.sh again` for another run. Demo runs are saved in `logs/demo/`, never in the graded `logs/trials/`. Guide with setup checklist, talking points and Q&A: `demo/demo_guide.pdf`.

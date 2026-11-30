@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=1.9cm,top=1.7cm,bottom=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{xcolor,enumitem,titlesec,booktabs,fancyvrb,array,tabularx}
+\usepackage[hidelinks]{hyperref}
+\definecolor{soft}{gray}{0.93}
+\definecolor{acc}{HTML}{B00020}
+\titleformat{\section}{\large\bfseries}{\thesection\quad}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.4em,itemsep=2pt}
+\newcommand{\cmd}[1]{\colorbox{soft}{\texttt{#1}}}
+\pagestyle{plain}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Phase 4 live demonstration --- guide}\\[3pt]
+SCE 672 \quad Ameen Ur Rehman (202527430) \quad EKF localization: odometry prediction + bearing-to-tag correction
+\end{center}
+
+\section{Before the instructor arrives (15 min)}
+\begin{enumerate}
+\item \textbf{Charge the robot} (the session used about 15\,\% per 30 min). Laptop charged.
+\item \textbf{Lights on}, the same everywhere. In the dark the tag is not detected (trial 6 / session log).
+\item \textbf{Floor}: tape line along the path ($\ge2.2$\,m), start line across it.
+\item \textbf{Tag 3} upright on its stand, centre \textbf{235\,cm along} the line from the start line and \textbf{60\,cm to the LEFT} of the line, facing the middle of the path. \textbf{Tape the stand's feet to the floor.}
+\item \textbf{Robot} on the start mark: front armour face on the start line, front and rear centre marks over the line.
+\item USB cable into the robot's intelligent controller (switch on USB), robot on.
+\item Open a terminal: \cmd{cd \textasciitilde/robomasters/assignment4}. Have \texttt{report/report.pdf} open in a window.
+\item Tape measure ready. Read the two \textbf{sideways start readings} (your fixed reference to front and to rear of the robot), write them down: $F_0$ = \underline{\hspace{1.2cm}}, $R_0$ = \underline{\hspace{1.2cm}} cm.
+\end{enumerate}
+
+\section{The demonstration (5 minutes)}
+\begin{enumerate}
+\item \cmd{./demo.sh} --- waits for the robot, then the \textbf{check} (robot does not move, 8\,s).\\
+  \emph{Must see:} bearing median $\approx+13.9^\circ$, expected $+13.87^\circ$, difference within $\pm0.5^\circ$, and \texttt{CHECK OK}.\\
+  If the difference is larger: nudge the tag (bearing too small $\to$ tag too close to the line / robot turned left), press Ctrl-C and run \cmd{./demo.sh} again.
+\item Press \textbf{ENTER} twice (``Bearing OK'' and ``ENTER = go''). The robot waits $\approx$1.5\,s on the mark (start check: bearing vs known start pose), drives 1.5\,m, brakes where \emph{the EKF} says $x=1.5$\,m, stands still 1.5\,s.
+\item The terminal prints the \textbf{EKF} and the \textbf{odometry-only} final pose, the 1-sigma of the EKF, the number of bearings used.
+\item \textbf{Tape} without touching the robot, type when asked (all cm):
+  \begin{itemize}
+  \item \texttt{xf}: start line $\to$ front armour, along the line (about 152--155)
+  \item \texttt{yf} $= F_1 - F_0$ \ (front reading now minus front reading at the start), \ \texttt{yr} $= R_1 - R_0$
+  \end{itemize}
+  It prints the error of both methods against the tape.
+\item The \textbf{plot} opens by itself: $x$, $y$ of EKF and odometry with the tape value, measured vs predicted bearing, $\sigma_x,\sigma_y,\sigma_\theta$ over time.
+\item Another run: \cmd{./demo.sh again} (robot back on the start mark first).
+\end{enumerate}
+Demo runs are saved in \texttt{logs/demo/} --- the graded trials in \texttt{logs/trials/} are not changed.
+
+\section{What to say while it runs (about 2 minutes)}
+\begin{enumerate}
+\item ``The state is $[p_x, p_y, \theta, v, \omega]$. The robot starts at the known pose $(0,0,0)$; the tag is at a known place, $(2.525, 0.600)$\,m.''
+\item ``\textbf{Prediction}: every camera frame the unicycle model moves the mean, and the covariance grows by $\bar P = FPF^\top + Q$, equation \textbf{13B.3}. The four wheel encoders give $v$ and $\omega$, used as a direct reading (11B).''
+\item ``\textbf{Correction}: when the camera sees the tag I compute the bearing $\phi = \text{atan2}(\Delta y,\Delta x)-\theta$ from the AprilTag pose; the innovation is wrapped (12B); gain $K = \bar PH^\top S^{-1}$, \textbf{13A.4}; update $\mu = \bar\mu + Ke$, $P = \bar P - KH\bar P$, \textbf{13A.5} --- no shrink factor.''
+\item ``Odometry alone runs at the same time on the same wheel data, so both are compared with the same tape measurement.''
+\item ``Before moving, it checks the bearing against the known start pose; if it is more than $4^\circ$ off it refuses to drive. That check is what caught the moved tag in my session.''
+\item Pointing at the plot: ``The heading of odometry alone drifts --- on average $4.1^\circ$ from the IMU --- because it integrates noisy $\omega$; the EKF stays within $1.1^\circ$. The $\sigma_x$ grows because the tag is far ahead and gives little $x$ information until the end.''
+\end{enumerate}
+
+\section{Results to quote (from the report, 9 valid trials)}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & EKF & Odometry only\\
+\midrule
+Mean position error, all 9 & 4.6\,cm & 4.5\,cm\\
+Tag in place (start check $\approx0^\circ$, trials 1--5, 7) & \textbf{4.4\,cm} & 4.9\,cm\\
+Heading vs IMU (mean abs.) & \textbf{1.1$^\circ$} & 4.1$^\circ$\\
+Best run (trial 7) & \textbf{1.2\,cm} & 9.2\,cm\\
+Inside $1\sigma$: $x$ / $y$ & 8/9 / 3/9 & --\\
+Trials 8--10 replayed with the tag where the start bearing puts it & 0.2, 2.5, 0.8\,cm & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{The honest one-sentence summary:} ``The EKF clearly fixes the heading drift and beats odometry when the tag is where the filter thinks; in the last three trials the tag had shifted about 9\,cm, which gave a 5\,cm sideways bias that $P$ could not know about --- the replay confirms it.''
+
+\section{Questions the instructor may ask}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{5.2cm}X@{}}
+\toprule
+What are $Q$ and $R$, how chosen? & $Q$ (motion): slip along $1.5\times10^{-4}$\,m$^2$/m ($\Rightarrow$1.5\,cm over 1.5\,m, 1\,\%), across $4\times10^{-5}$, heading $3\times10^{-4}$\,rad$^2$/m (1$^\circ$ per m) --- written per metre so it does not depend on the loop rate. $R$: bearing $\sigma=0.5^\circ$ (scatter at rest is only $0.03^\circ$, but blur, latency, gimbal and intrinsics are larger and slow); wheels $\sigma_v=0.015$\,m/s, $\sigma_\omega=0.06$\,rad/s from the ESC jitter measured at rest. Fixed \emph{before} the trials.\\
+Why does $F$ appear twice in 13B.3? & $P$ is a covariance; a linear map $F$ acts on both sides: cov$(F\delta)=F\,\text{cov}(\delta)F^\top$.\\
+What is $H$ for the bearing? & $[\Delta y/q,\ -\Delta x/q,\ -1-c(\ldots)/q,\ 0,\ 0]$; the extra term is the camera 9.5\,cm ahead of the centre (lever arm). Zeros for $v,\omega$: the bearing corrects them only through correlations in $P$.\\
+Why only one tag, is it enough? & One bearing = one number; it constrains a line, not a point. Moving past the tag turns that line, so over the run $x$, $y$, $\theta$ become observable. Near the start it is 4$\times$ more sensitive to $y$ than to $x$ --- that is why $\sigma_x>\sigma_y$.\\
+What does the Kalman gain do here? & Distributes one bearing innovation over the states by uncertainty and correlation. Most goes into $\theta$ (mean $K_\theta=0.36$ rad/rad vs $K_y=0.008$\,m/rad) because a bearing error is usually a heading error.\\
+Why is the EKF not better on average? & Two groups: with the tag in place it is better (4.4 vs 4.9\,cm). In trials 8--10 the start check read $-2^\circ$: the tag had shifted $\approx$9\,cm; the filter trusted the taped position. Replaying those trials with the tag from the start bearing gives 0.2--2.5\,cm.\\
+Is your $\sigma$ consistent? & $x$: yes (8/9 inside $1\sigma$, NRMS 0.82). $y$: no (3/9, NRMS 6.5) --- $P$ only holds random errors ($Q$, $R$); the tag position and start pose are treated as exact. Fix: put the tag in the state (towards SLAM) or its uncertainty into $P_0$.\\
+What did the optional study show? & Without 13B.3, $P$ only shrinks: $\sigma$ falls to 0.4\,cm while the error is several cm; the gain does not simply die here because $H$ grows as the robot nears the tag, but it loses the $\theta$--$y$ correlation, so it puts the innovation into $y$ instead of $\theta$.\\
+Why the start check / why not fuse waiting bearings? & The start pose is given by the brief; after trial 4 a stale first frame showed it is safer to use waiting bearings only for the check. Replaying trials 1--4 with the rule changes them by $\le0.1$\,cm.\\
+Why trial 6 excluded, trial 4 kept? & 6: tag moved and room dark (start check $+2.2^\circ$, 16\,\% detection) --- a condition reason. 4: setup was fine ($-0.4^\circ$), so excluding it for a bad result would be cherry-picking; discussed instead.\\
+How is the true position measured? & $x_f$ along the line; sideways = change of two readings (front, rear) to a fixed reference from the start; $\theta=\arcsin((y_f-y_r)/0.35)$; centre from the front point. Same frame as the filter.\\
+Did you use the IMU? & Only to check the wheel $\omega$ scale once and as a heading reference in the discussion. Never in the filter.\\
+Linearisation error? & $H$ is evaluated at the predicted mean; cm errors at 1--2.5\,m range make second-order terms negligible.\\
+\bottomrule
+\end{tabularx}
+
+\normalsize
+\section{If something goes wrong}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{5.2cm}X@{}}
+\toprule
+``Waiting for the robot'' forever & USB in the controller (not the battery), robot on, mode switch on USB; replug the cable.\\
+CHECK: tag not seen reliably & Lights on, nothing between camera and tag, tag faces the path.\\
+ABORT: bearing differs by $x$ deg & Robot not straight on the mark, or tag moved. Re-place; if the same number repeats, the tag moved.\\
+ABORT: tag seen in only $n$ frames & Hands off the robot and out of the camera view, light on.\\
+Robot stops early / link lost & Replug USB, \cmd{./demo.sh again}.\\
+Nothing works & Show the recorded trials: \cmd{xdg-open logs/trials/trial\_07.mp4} (annotated camera view) and \texttt{report.pdf}, Figs.~2--5.\\
+\bottomrule
+\end{tabularx}
+\end{document}

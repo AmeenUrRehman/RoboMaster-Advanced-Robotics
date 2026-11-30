@@ -35,6 +35,7 @@ from rm_ekf.trial import run_trial
 
 LOGS = os.path.join(ROOT, 'logs')
 TRIALS_CSV = os.path.join(LOGS, 'trials.csv')
+TRIAL_DIR = os.path.join(LOGS, 'trials')     # demo mode: logs/demo/ (never mixed with the graded trials)
 FIELDS = ['trial', 'time', 'ok', 'reason', 'ekf_x', 'ekf_y', 'ekf_th_deg', 'sigma_x', 'sigma_y', 'sigma_th_deg',
           'odo_x', 'odo_y', 'odo_th_deg', 'xf_cm', 'yf_cm', 'yr_cm', 'true_x', 'true_y', 'true_th_deg',
           'err_ekf_x', 'err_ekf_y', 'err_ekf', 'err_odo_x', 'err_odo_y', 'err_odo', 'n_bearing', 'n_reject', 'n_odom',
@@ -325,7 +326,7 @@ def run_series(args, cfg):
         say('WARNING: geometry.json is the planned layout, not taped. Run "python run_trials.py geometry" first.', '31')
         if ask('  continue anyway? [y/N]: ', 'n').strip().lower() != 'y':
             return
-    out_dir = os.path.join(LOGS, 'trials')
+    out_dir = TRIAL_DIR
     rows = load_rows()
     first = args.start or (max([int(r['trial'][-2:]) for r in rows] + [0]) + 1)
     io = open_robot(args, cfg)
@@ -395,7 +396,7 @@ def cmd_invalid(args, cfg):
     os.makedirs(d, exist_ok=True)
     stamp = int(time.time())
     for ext in ('.csv', '.mp4'):
-        src = os.path.join(LOGS, 'trials', name + ext)
+        src = os.path.join(TRIAL_DIR, name + ext)
         if os.path.exists(src):
             shutil.move(src, os.path.join(d, f'{name}_{stamp}{ext}'))
     bad = [r for r in rows if r['trial'] == name][0]
@@ -466,7 +467,7 @@ def cmd_session(args, cfg):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('mode', choices=['geometry', 'check', 'odomcal', 'trials', 'tape', 'invalid', 'sim', 'report',
-                                     'session', 'layout'])
+                                     'session', 'layout', 'demo', 'demotape'])
     ap.add_argument('trial', nargs='?', help='tape / invalid: trial number')
     ap.add_argument('vals', nargs='*', help='tape: xf yf yr in cm; invalid: reason')
     ap.add_argument('--conn', default='rndis', choices=['rndis', 'ap', 'sta'])
@@ -475,12 +476,20 @@ def main():
     ap.add_argument('--start', type=int, default=None, help='first trial number (default: next free)')
     ap.add_argument('--seconds', type=float, default=8.0, help='check mode duration')
     args = ap.parse_args()
-    if args.mode == 'tape':
+    if args.mode in ('tape', 'demotape'):
         args.vals = [float(v) for v in args.vals]
         if len(args.vals) != 3:
             ap.error('tape needs: trial xf yf yr (cm)')
     if args.mode == 'invalid':
         args.reason = ' '.join(args.vals)
+    if args.mode in ('demo', 'demotape'):
+        # live demonstration: same code, separate folder, so the graded logs/trials stay untouched
+        global TRIALS_CSV, TRIAL_DIR
+        TRIAL_DIR = os.path.join(LOGS, 'demo')
+        TRIALS_CSV = os.path.join(TRIAL_DIR, 'demo_runs.csv')
+        args.mode = {'demo': 'trials', 'demotape': 'tape'}[args.mode]
+        if args.mode == 'trials' and args.n is None:
+            args.n = 1
     cfg = load_config()
     args.keep_conn = args.mode == 'session'
     if args.n is None:
