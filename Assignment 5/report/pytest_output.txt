@@ -16,4 +16,4 @@ tests/test_worked_example.py::test_gate_rejects_and_leaves_state_unchanged PASSE
 tests/test_worked_example.py::test_jacobian_matches_numerical_slope PASSED [ 90%]
 tests/test_worked_example.py::test_ellipse_semi_axes_use_2448 PASSED     [100%]
 
-============================== 10 passed in 0.20s ==============================
+============================== 10 passed in 0.22s ==============================
