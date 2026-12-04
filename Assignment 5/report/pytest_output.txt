@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0 -- /home/ameen/rm_venv/bin/python
+rootdir: /home/ameen/robomasters/assignment5
+configfile: pytest.ini
+plugins: ament-xmllint-0.17.5, launch-testing-3.4.13, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-flake8-0.17.5, launch-testing-ros-0.26.13, ament-lint-0.17.5, colcon-core-0.21.3, cov-4.1.0
+collecting ... collected 10 items
+
+tests/test_worked_example.py::test_bearings_follow_from_the_layout PASSED [ 10%]
+tests/test_worked_example.py::test_initialise_K6_K10 PASSED              [ 20%]
+tests/test_worked_example.py::test_one_update_in_full_K11_K24 PASSED     [ 30%]
+tests/test_worked_example.py::test_all_four_readings_again_and_again[1-2.41-1.27-0.051-0.602-0.015-0.45-0.012-1.053-0.026] PASSED [ 40%]
+tests/test_worked_example.py::test_all_four_readings_again_and_again[10-2.424-1.273-0.044-0.606-0.011-0.454-0.008-1.06-0.02] PASSED [ 50%]
+tests/test_worked_example.py::test_all_four_readings_again_and_again[100-2.424-1.273-0.044-0.606-0.011-0.455-0.008-1.061-0.019] PASSED [ 60%]
+tests/test_worked_example.py::test_start_row_of_the_table PASSED         [ 70%]
+tests/test_worked_example.py::test_gate_rejects_and_leaves_state_unchanged PASSED [ 80%]
+tests/test_worked_example.py::test_jacobian_matches_numerical_slope PASSED [ 90%]
+tests/test_worked_example.py::test_ellipse_semi_axes_use_2448 PASSED     [100%]
+
+============================== 10 passed in 0.20s ==============================

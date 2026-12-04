@@ -1,0 +1,25 @@
+[35mPHASE 5 SESSION - every step in order; finished steps can be skipped[0m
+[36mSTEP 1/8 geometry is already taped. Re-enter it? [y/N]: [0m[35mSTEP 2/8 check[0m
+[36mCHECK - robot on the start mark facing Tag 1; nothing moves[0m
+[36mconnecting to the robot (rndis) ...[0m
+[32m  connected, battery nan %[0m
+  pictures 195:  Tag 1 in 193, Tag 2 in 186, Tag 3 in 185, all three in 183
+  bearings: Tag 1 -0.09, Tag 2 +11.08, Tag 3 -13.38 deg   (tag size in the picture 40/39/40 px)
+  planned layout would give about Tag 2 +14.0, Tag 3 -10.6 deg
+  distance sensor: 2.409 m (sd 8.5 mm over 30) -> D_r = 2.409 m at the camera
+  all four sensor slots (mm): [2412.4329102737547, 0, 0, 0]  (tof_index = 0)
+[32m  CHECK OK[0m
+[35mSTEP 3/8 alpha (optional, 1 minute)[0m
+[36m  measure alpha by turning the robot? [Y/n]: [0m[35mSTEP 4/8 bearing noise[0m
+[36m  bearing noise already measured. Redo it? [y/N]: [0m[35mSTEP 5/8 range noise[0m
+[36m  range noise already measured. Redo it? [y/N]: [0m[35mSTEP 6/8 travel noise[0m
+[36m  travel noise already measured. Redo it? [y/N]: [0m[35mSTEP 7/8 trials[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m  start: 50 pictures, Tag 1 at -0.10 deg;  range 2.4103 m -> corrected 2.5608 m -> D_r = 2.5608 m at the camera;  drive 1.2804 m
+  stopped: odometry 1.2925 m (wheel); SDK 1.2931, wheels 1.2925 m; heading change -0.05 deg
+[32m  ESTIMATE: D = 2.4371 +- 0.0238 m,  s = 1.3018 m,  y2 = +0.4728,  y3 = -0.5869 m[0m
+[32m            d12 = 47.3 +- 0.7 cm,  d13 = 58.7 +- 0.8 cm,  d23 = 106.0 +- 1.5 cm   (mean d2 0.08, rejected 0)[0m
+[36m  taped travel of this trial (front mark before -> after) (cm): [0m[36m  128.0 cm - correct? [Y/n]: [0m[36mTRIAL 2[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m[31m  ABORT before moving: Tag 1 is -5.2 deg off centre - the robot is not facing Tag 1[0m
+[36mTRIAL 2[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m

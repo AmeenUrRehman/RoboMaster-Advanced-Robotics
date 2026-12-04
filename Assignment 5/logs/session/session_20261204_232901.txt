@@ -1,0 +1,39 @@
+[35mPHASE 5 SESSION - every step in order; finished steps can be skipped[0m
+[36mSTEP 1/8 geometry is already taped. Re-enter it? [y/N]: [0m[35mSTEP 2/8 check[0m
+[36mCHECK - robot on the start mark facing Tag 1; nothing moves[0m
+[36mconnecting to the robot (rndis) ...[0m
+[32m  connected, battery nan %[0m
+  pictures 127:  Tag 1 in 0, Tag 2 in 0, Tag 3 in 0, all three in 0
+[31m  NO distance-sensor readings: is the ToF sensor plugged in? (tof_index in config/experiment.json)[0m
+[31m  CHECK NOT OK - fix the above before the trials[0m
+[36m  fix it and check again? [Y/n]: [0m[36mCHECK - robot on the start mark facing Tag 1; nothing moves[0m
+  pictures 180:  Tag 1 in 173, Tag 2 in 173, Tag 3 in 172, all three in 170
+  bearings: Tag 1 -2.13, Tag 2 +12.80, Tag 3 -13.38 deg   (tag size in the picture 39/40/40 px)
+  planned layout would give about Tag 2 +14.0, Tag 3 -10.6 deg
+  distance sensor: 2.445 m (sd 6.1 mm over 30) -> D_r = 2.445 m at the camera
+  all four sensor slots (mm): [2449.8266688721487, 0, 0, 0]  (tof_index = 0)
+[32m  CHECK OK[0m
+[35mSTEP 3/8 alpha (optional, 1 minute)[0m
+[36m  measure alpha by turning the robot? [Y/n]: [0m[35mSTEP 4/8 bearing noise[0m
+[36m  bearing noise already measured. Redo it? [y/N]: [0m[35mSTEP 5/8 range noise[0m
+[36m  range noise already measured. Redo it? [y/N]: [0m[35mSTEP 6/8 travel noise[0m
+[36mN7 TRAVEL NOISE - three straight drives of about D/2, each taped[0m
+[36m  [1/3] robot on the start mark (mark the floor at the FRONT armour centre). ENTER = drive 1.20 m [0m[36m      taped travel (front mark before -> after) (cm): [0m[36m  120.0 cm - correct? [Y/n]: [0m      odometry: SDK 1.2118 m (+11.8 mm),  wheels 1.2186 m (+18.6 mm),  heading change -0.32 deg
+[36m  [2/3] robot on the start mark (mark the floor at the FRONT armour centre). ENTER = drive 1.20 m [0m[36m      taped travel (front mark before -> after) (cm): [0m[36m  122.0 cm - correct? [Y/n]: [0m      odometry: SDK 1.2046 m (-15.4 mm),  wheels 1.2158 m (-4.2 mm),  heading change -0.20 deg
+[36m  [3/3] robot on the start mark (mark the floor at the FRONT armour centre). ENTER = drive 1.20 m [0m[36m      taped travel (front mark before -> after) (cm): [0m[36m  119.0 cm - correct? [Y/n]: [0m      odometry: SDK 1.1955 m (+5.5 mm),  wheels 1.1875 m (-2.5 mm),  heading change -0.12 deg
+  RMS of (odometry - tape): SDK 11.7 mm, wheels 11.1 mm -> use wheel, sigma_s = 11.1 mm
+[35mSTEP 7/8 trials[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m[31m  ABORT before moving: Tag 1 is -8.8 deg off centre - the robot is not facing Tag 1[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m[31m  ABORT before moving: Tag 1 is -5.2 deg off centre - the robot is not facing Tag 1[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m[31m  ABORT before moving: Tag 1 is -11.6 deg off centre - the robot is not facing Tag 1[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m[31m  ABORT before moving: Tag 1 is -6.1 deg off centre - the robot is not facing Tag 1[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m[31m  ABORT before moving: Tag 1 is -5.5 deg off centre - the robot is not facing Tag 1[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m[31m  ABORT before moving: Tag 1 is -5.8 deg off centre - the robot is not facing Tag 1[0m
+[36mTRIAL 1[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m

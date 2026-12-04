@@ -1,0 +1,12 @@
+{
+ "_comment": "MEASURED ON THE ROBOT AND FLOOR with a tape. Defaults are guesses until `run5.py geometry` replaces them.",
+ "_measured": true,
+ "tof_ahead_of_camera_m": 0.0,
+ "tof_height_m": 0.1,
+ "camera_ahead_of_centre_m": 0.0,
+ "board_width_m": 1.2,
+ "planned_D_m": 2.4,
+ "planned_y2_m": 0.6,
+ "planned_y3_m": -0.45,
+ "_when": "2026-12-04T12:58:25"
+}

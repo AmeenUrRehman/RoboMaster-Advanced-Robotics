@@ -1,0 +1,33 @@
+{
+ "sigma_rel_rad": 0.0022304096810603024,
+ "sigma_rel_tag2_rad": 0.0005649616778427921,
+ "sigma_rel_tag3_rad": 0.0002339483048259733,
+ "sigma_rel_floor_rad": 0.0022304096810603024,
+ "n_bearing_frames": 219,
+ "alpha_px_used": 634.06,
+ "_bearing_when": "2026-12-04T13:02:14",
+ "range_correction": "none",
+ "range_bias_m": -0.06744148045688754,
+ "range_bias_k0_m": 0.16005963560354958,
+ "range_bias_k1": -0.12883071842132487,
+ "sigma_r_m": 0.05423172987742181,
+ "sigma_r_frac": 0.05,
+ "range_biases_m": [
+  0.044507089871522965,
+  -0.11167962155438405,
+  -0.13515190968780155
+ ],
+ "range_resid_max_m": 0.05423172987742181,
+ "_range_when": "2026-12-04T13:07:47",
+ "sigma_s_m": 0.011078503790959036,
+ "travel_source": "wheel",
+ "travel_rms_m": {
+  "sdk": 0.011655644128420815,
+  "wheel": 0.011078503790959036
+ },
+ "_travel_when": "2026-12-04T23:37:33",
+ "sigma_rel_with_stale_frame_rad": 0.013615626006423926,
+ "n3_dropped_frame": "frame 0 (t=0.002 s, next frame 0.465 s later; columns u1,u2,u3 = 562.8,396.7,684.8 vs median 598.1,283.7,824.3): a buffered picture from before the robot was parked",
+ "range_correction_fitted": "linear",
+ "_range_choice": "N6 linear fit rejected after the session: the three points change sign (+4.0, -6.2, -5.2 %), the fit leaves 54 mm, and at check it predicts -168 mm at r = 2.55 m where the tape gave +150 mm. Brief N6 option without correction: sigma_r = 5 % of the reading."
+}

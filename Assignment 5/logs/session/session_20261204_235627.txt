@@ -1,0 +1,50 @@
+[35mPHASE 5 SESSION - every step in order; finished steps can be skipped[0m
+[36mSTEP 1/8 geometry is already taped. Re-enter it? [y/N]: [0m[35mSTEP 2/8 check[0m
+[36mCHECK - robot on the start mark facing Tag 1; nothing moves[0m
+[36mconnecting to the robot (rndis) ...[0m
+[32m  connected, battery nan %[0m
+  pictures 199:  Tag 1 in 193, Tag 2 in 198, Tag 3 in 191, all three in 191
+  bearings: Tag 1 -5.22, Tag 2 +6.35, Tag 3 -18.52 deg   (tag size in the picture 41/40/41 px)
+  planned layout would give about Tag 2 +14.0, Tag 3 -10.6 deg
+[31m  Tag 1 is -5.2 deg off centre: turn the robot to face Tag 1 (left = +).[0m
+  distance sensor: 2.336 m (sd 8.4 mm over 30) -> D_r = 2.336 m at the camera
+  all four sensor slots (mm): [2340.467149480093, 0, 0, 0]  (tof_index = 0)
+[31m  CHECK NOT OK - fix the above before the trials[0m
+[36m  fix it and check again? [Y/n]: [0m[35mSTEP 3/8 alpha (optional, 1 minute)[0m
+[36m  measure alpha by turning the robot? [Y/n]: [0m[35mSTEP 4/8 bearing noise[0m
+[36m  bearing noise already measured. Redo it? [y/N]: [0m[35mSTEP 5/8 range noise[0m
+[36m  range noise already measured. Redo it? [y/N]: [0m[35mSTEP 6/8 travel noise[0m
+[36m  travel noise already measured. Redo it? [y/N]: [0m[35mSTEP 7/8 trials[0m
+[36mTRIAL 2[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m  aimed at Tag 1: -0.16 deg
+  start: 50 pictures, Tag 1 at -0.16 deg;  range 2.3456 m -> corrected 2.4878 m -> D_r = 2.4878 m at the camera;  drive 1.2439 m
+  stopped: odometry 1.2383 m (wheel); SDK 1.2645, wheels 1.2383 m; heading change -0.38 deg
+[32m  ESTIMATE: D = 2.3530 +- 0.0236 m,  s = 1.2490 m,  y2 = +0.4796,  y3 = -0.5663 m[0m
+[32m            d12 = 48.0 +- 0.7 cm,  d13 = 56.6 +- 0.8 cm,  d23 = 104.6 +- 1.5 cm   (mean d2 0.05, rejected 0)[0m
+[36m  taped travel of this trial (front mark before -> after) (cm): [0m[36m  121.5 cm - correct? [Y/n]: [0m[36mTRIAL 3[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m  aimed at Tag 1: +0.33 deg
+  start: 50 pictures, Tag 1 at +0.34 deg;  range 2.4204 m -> corrected 2.5722 m -> D_r = 2.5722 m at the camera;  drive 1.2861 m
+  stopped: odometry 1.2926 m (wheel); SDK 1.3070, wheels 1.2926 m; heading change +0.12 deg
+[32m  ESTIMATE: D = 2.4375 +- 0.0238 m,  s = 1.3032 m,  y2 = +0.4847,  y3 = -0.5720 m[0m
+[32m            d12 = 48.5 +- 0.7 cm,  d13 = 57.2 +- 0.8 cm,  d23 = 105.7 +- 1.5 cm   (mean d2 0.05, rejected 0)[0m
+[36m  taped travel of this trial (front mark before -> after) (cm): [0m[36m  129.0 cm - correct? [Y/n]: [0m[36mTRIAL 4[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m  aimed at Tag 1: -0.14 deg
+  start: 50 pictures, Tag 1 at -0.16 deg;  range 2.3660 m -> corrected 2.5107 m -> D_r = 2.5107 m at the camera;  drive 1.2554 m
+  stopped: odometry 1.2702 m (wheel); SDK 1.2573, wheels 1.2702 m; heading change -0.27 deg
+[32m  ESTIMATE: D = 2.4233 +- 0.0240 m,  s = 1.2772 m,  y2 = +0.4973,  y3 = -0.5733 m[0m
+[32m            d12 = 49.7 +- 0.7 cm,  d13 = 57.3 +- 0.8 cm,  d23 = 107.1 +- 1.5 cm   (mean d2 0.02, rejected 0)[0m
+[36m  taped travel of this trial (front mark before -> after) (cm): [0m[36m  126.0 cm - correct? [Y/n]: [0m[36mTRIAL 5[0m
+[36m  Robot on the start mark, facing Tag 1, path clear. ENTER = start [0m  aimed at Tag 1: +0.39 deg
+  start: 50 pictures, Tag 1 at +0.40 deg;  range 2.3500 m -> corrected 2.4927 m -> D_r = 2.4927 m at the camera;  drive 1.2463 m
+  stopped: odometry 1.2646 m (wheel); SDK 1.2369, wheels 1.2646 m; heading change -0.23 deg
+[32m  ESTIMATE: D = 2.4362 +- 0.0242 m,  s = 1.2691 m,  y2 = +0.4999,  y3 = -0.5838 m[0m
+[32m            d12 = 50.0 +- 0.7 cm,  d13 = 58.4 +- 0.8 cm,  d23 = 108.4 +- 1.5 cm   (mean d2 0.01, rejected 0)[0m
+[36m  taped travel of this trial (front mark before -> after) (cm): [0m[36m  129.0 cm - correct? [Y/n]: [0m[35mSTEP 8/8 tape and report[0m
+[36mTAPE - the three centre-to-centre distances, and the start-to-board distance (never given to the filter)[0m
+[36m  Tag 1 centre to Tag 2 centre (cm): [0m[36m  46.0 cm - correct? [Y/n]: [0m[36m  Tag 1 centre to Tag 3 centre (cm): [0m[36m  60.0 cm - correct? [Y/n]: [0m[36m  Tag 2 centre to Tag 3 centre (cm): [0m[36m  106.0 cm - correct? [Y/n]: [0m[36m  camera lens at the start to the board (along the path) (cm): [0m[36m  240.0 cm - correct? [Y/n]: [0m/home/ameen/rm_venv/bin/python /home/ameen/robomasters/assignment5/scripts/analyze.py --base /home/ameen/robomasters/assignment5 --out /home/ameen/robomasters/assignment5/report --figs /home/ameen/robomasters/assignment5/figures
+trial 1: D 2.4371 (D_r 2.5608)  s 1.3018 (s_o 1.2925)  d12 47.3  d13 58.7  d23 106.0 cm  e12 +12.8  e13 -13.1  e23 -0.3  mean d2 0.08
+trial 2: D 2.3530 (D_r 2.4878)  s 1.2490 (s_o 1.2383)  d12 48.0  d13 56.6  d23 104.6 cm  e12 +19.6  e13 -33.7  e23 -14.1  mean d2 0.05
+trial 3: D 2.4375 (D_r 2.5722)  s 1.3032 (s_o 1.2926)  d12 48.5  d13 57.2  d23 105.7 cm  e12 +24.7  e13 -28.0  e23 -3.3  mean d2 0.05
+trial 4: D 2.4233 (D_r 2.5107)  s 1.2772 (s_o 1.2702)  d12 49.7  d13 57.3  d23 107.1 cm  e12 +37.3  e13 -26.7  e23 +10.6  mean d2 0.02
+trial 5: D 2.4362 (D_r 2.4927)  s 1.2691 (s_o 1.2646)  d12 50.0  d13 58.4  d23 108.4 cm  e12 +39.9  e13 -16.2  e23 +23.7  mean d2 0.01
+[32m  report: /home/ameen/robomasters/assignment5/report/report.pdf[0m

@@ -61,6 +61,16 @@ The camera correction cut the MAE by 33 % and the spread of the errors by a fact
   <img src="Assignment%203/presentation/fig_all_trials.png" width="95%" alt="All 10 trials in one graph and the camera correction over time">
 </p>
 
+## Assessment 5: mapping three tags with bearings and one range
+
+The robot looks at three tags from its start and from halfway, measures one range and drives half of it on odometry. A four-state Kalman filter `x = (D, s, y2, y3)` estimates the tag positions and the three tag-to-tag distances. The ToF sensor was not detected on the day, so the range came from the camera (Tag 1's known size). Over 5 trials the mean signed errors against the tape were d12 +27 mm, d13 -30 mm and d23 -3 mm (report: `Assignment 5/Phase5_Report_Ameen_202527430.pdf`).
+
+```
+cd "Assignment 5"
+python -m pytest -q        # the brief's worked example, number by number
+./go.sh                    # robot session on USB
+```
+
 ## Assessment 1 extras
 
 Assessment 1 also reports odometry error against tape measurements (0.35 m, 2.4 % of the path, for the Wi-Fi run; 1.15 m, 29.9 %, for the USB run with strafing), the NumPy 2 ABI failure reproduced for real, the mecanum inverse and forward kinematics with a numerical check, the ROS 2 TF tree, and a ROS 2 bag with strafing.
@@ -77,6 +87,7 @@ Assessment 1 also reports odometry error against tape measurements (0.35 m, 2.4 
 | `Assignment 1/` | SDK teleop and telemetry script, environment loader, ping and telemetry analysis, ROS 2 bag and odometry plots, `report/` (LaTeX and PDF) |
 | `Assignment 2/` | ROS 2 package `rm_flatness_nav`, logs of every run (including failed ones), figures, photos, `report/` (LaTeX and PDF) |
 | `Assignment 3/` | Python package `rm_odom_tag` (Kalman filter, tag detector, controller), `run_trials.py` session driver, tests, logs and on-board videos of every trial (`logs/trials/`, excluded runs in `logs/trials_invalid/`), `report/`, `presentation/` |
+| `Assignment 5/` | Phase 5, mapping three tags with bearings and one range: four-state Kalman filter `rm_map/kf.py` (K6-K29), worked-example test, `run5.py` session, logs and on-board videos of the 5 trials, `report/` and `Phase5_Report_Ameen_202527430.pdf` |
 | `Tag/` | the three printable AprilTags (IDs 1, 2, 3), A4 at 100% scale |
 | `Assets/` | the script that generates the tags and the mission figure |
 | `Game/` | "RoboMaster Quest": a no-code browser game that explains the project to school students (open `Game/index.html`) |

@@ -1,0 +1,382 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.2cm,top=2.2cm,bottom=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{xcolor,enumitem,titlesec,graphicx,booktabs,fancyvrb,float,caption,fancyhdr,array,listings}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\definecolor{soft}{gray}{0.93}
+\definecolor{acc}{HTML}{B00020}
+\definecolor{ctwo}{HTML}{1F77B4}\definecolor{cthree}{HTML}{D62728}
+\titleformat{\section}{\large\bfseries}{\thesection\quad}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection\quad}{0pt}{}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.5em,itemsep=3pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}
+\lfoot{KFUPM Controls \& Instrumentation}\cfoot{\thepage}\rfoot{Prof. Aamer Iqbal Bhatti}
+\emergencystretch=3em
+\sloppy
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,breaklines=true,frame=single,rulecolor=\color{gray},
+        backgroundcolor=\color{soft},showstringspaces=false}
+
+% ======================= EDIT HERE: demonstration video link =======================
+\newcommand{\videolink}{uploaded to the official course YouTube channel}
+% ====================================================================================
+
+\newcommand{\todo}[1]{\textcolor{acc}{\textbf{[TODO: #1]}}}
+\newcommand{\fig}[3]{\IfFileExists{\FigDir/#1}{\includegraphics[width=#2\linewidth]{\FigDir/#1}}{\colorbox{soft}{\parbox{\dimexpr#2\linewidth-2\fboxsep}{\centering\vspace{1.2cm}\todo{#3}\vspace{1.2cm}}}}}
+% table rows written by scripts/analyze.py: existence is tested here, outside the tables, so that the rows can be
+% read inside a tabular with the primitive (expandable) \input and \bottomrule still follows them.
+\makeatletter
+\newcommand{\tabcheck}[1]{\IfFileExists{#1}{\global\@namedef{tabok@#1}{}}{}}
+\tabcheck{tab_range.tex}\tabcheck{tab_travel.tex}\tabcheck{tab_trials.tex}\tabcheck{tab_pairs.tex}
+\tabcheck{tab_summary.tex}\tabcheck{tab_k27.tex}\tabcheck{tab_sens.tex}
+\newcommand{\tab}[2]{\ifcsname tabok@#1\endcsname\@@input #1 \else\multicolumn{#2}{c}{\todo{after the robot session}}\\\fi}
+\makeatother
+
+% numbers written by scripts/analyze.py; anything not measured yet shows as --
+\IfFileExists{paths.tex}{\input{paths.tex}}{}
+\IfFileExists{results.tex}{\input{results.tex}}{}
+\providecommand{\FigDir}{../figures}
+\makeatletter
+\def\dflt#1{\expandafter\providecommand\csname#1\endcsname{--}}
+\@for\n:={IsSim,NTrials,AlphaPx,UzeroPx,AlphaSource,AlphaFit,AlphaRms,GeoDx,GeoH,GeoFloor,GeoCam,BurstN,TofN,Vmax,YawGain,%
+SigRel,SigRelDeg,SigRelTwo,SigRelThree,SigRelFloor,RVal,NBearFrames,SigR,RangeBias,RangeResid,SigS,TravelSrc,%
+TravelRmsSdk,TravelRmsWheel,MAEBC,MAEBD,MAECD,MEBC,MEBD,MECD,SameSignBC,SameSignBD,SameSignCD,MeanDtwo,NRej,NRead,%
+MeanDD,MeanDS,MeanSD,MeanDyaw,MeanYdrift,POK,TapeD,MeanErrD,MeanErrDr,MeanErrS,MeanErrSo,TapeBC,TapeBD,TapeCD}\do{\dflt\n}
+\makeatother
+\newcommand{\wrapf}{\operatorname{wrap}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries SCE 672: Advanced Robotics}\\[5pt]
+{\large\bfseries Project Phase 5: Mapping Three Tags Using Bearing and Range}\\[3pt]
+{\color{acc}\bfseries\IsSim}
+\end{center}
+\noindent\textbf{Student:} Ameen Ur Rehman (202527430)\\
+\textbf{Instructor:} Prof. Aamer Iqbal Bhatti\\
+\textbf{Institution:} King Fahd University of Petroleum \& Minerals\\
+\textbf{Code and data:} \url{https://github.com/AmeenUrRehman/RoboMaster-Advanced-Robotics} (folder \texttt{Assignment 5})\\
+\textbf{Video:} \videolink
+\par\vspace{2pt}\noindent\rule{\linewidth}{0.8pt}
+
+\begin{abstract}\noindent
+A DJI RoboMaster EP Core, controlled from Ubuntu~24.04 through the RoboMaster Python SDK, maps three tags standing on one line across its path.
+From the start it identifies the three tags in the camera picture, measures their bearings and measures the distance to the tag line.
+The robot's time-of-flight (ToF) sensor was not detected on the day (all four sensor slots read 0, Section~\ref{sec:range}), so this range came from the camera: the known 150\,mm width of Tag~1's square in the picture.
+It then drives straight toward Tag~1 by half of the measured distance, tracked by odometry, and observes the tags again.
+A four-state Kalman filter, $\bm x=(D,\,s,\,y_2,\,y_3)$, written step by step as K6--K29 of the brief, combines the one range, the one odometry travel and every relative bearing.
+It estimates where the tags are and the three tag-to-tag distances with their uncertainty.
+The filter reproduces every number of the brief's worked example (automated test).
+Over \NTrials{} trials, the mean absolute errors of the Tag~1--2, 1--3 and 2--3 distances against the tape are \MAEBC, \MAEBD{} and \MAECD\,mm, with signed means \MEBC, \MEBD{} and \MECD\,mm.
+The tag-to-tag distance $d_{23}$ is nearly unbiased; $d_{12}$ and $d_{13}$ carry equal and opposite errors of about 3\,cm in every trial, which points to a tag line that does not honour the model's one common depth, not to a scale error or noise (Section~\ref{sec:rel}).
+\end{abstract}
+
+\subsection*{Summary of results}
+\begin{center}\small
+\begin{tabular}{@{}p{7.2cm}p{8.3cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Result}\\
+\midrule
+Trials & \NTrials, same start mark and layout; the robot aimed itself at Tag~1 before each\\
+Noise numbers (measured before the trials) & $\sigma_\text{rel}=\SigRel$\,rad, $\sigma_r=5$\,\% of the reading ($\approx120$\,mm), $\sigma_s=\SigS$\,mm\\
+Range sensor & camera (Tag~1 width); ToF not detected\\
+Camera & 720p, $\alpha=\AlphaPx$\,px, $u_0=\UzeroPx$\,px (\AlphaSource)\\
+Mean $|$error$|$ $d_{12}$, $d_{13}$, $d_{23}$ & \MAEBC, \MAEBD, \MAECD\,mm\\
+Signed mean error $d_{12}$, $d_{13}$, $d_{23}$ & \MEBC, \MEBD, \MECD\,mm (all five the same sign: \SameSignBC, \SameSignBD, \SameSignCD)\\
+Bearings moved $D$ / $s$ (K27, mean) & \MeanDD\,mm / \MeanDS\,mm\\
+Mean $d^2$ of accepted readings (K28) & \MeanDtwo{} (rejected \NRej{} of \NRead)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Problem and approach}
+The task is to estimate the positions of three fixed tags and their pairwise distances from bearings measured with the camera, one distance measured with a non-camera sensor, and the robot's own travel.
+Bearings alone fix the \emph{shape} of the map but not its \emph{size}: scale the whole arena up and every bearing stays the same.
+The size comes from two other sources, the range to the tag line at the start and the odometry over the drive to halfway.
+Seeing each tag from two places ties the ratio $D/s$, so the filter can set the range and the odometry against each other and correct the one it trusts less.
+
+\begin{enumerate}
+\item At the start (the origin), turn on the spot until Tag~1 is centred, identify Tags 1, 2 and 3 in \BurstN{} pictures, form the relative bearings $z=\beta_i-\beta_1$ and take \TofN{} range readings.
+\item The range is measured at the camera, $D_r=r$ ($\Delta x=0$); drive straight toward Tag~1 by $D_r/2$, stopping on odometry.
+\item At halfway, take another \BurstN{} pictures.
+\item Run the Kalman filter on the saved readings and report $D$, $s$, $y_2$, $y_3$, the three distances and their standard deviations.
+\end{enumerate}
+
+\textbf{Departure from the brief.} The brief asks for the initial distance from a \emph{non-camera} sensor, such as the ToF sensor.
+On the day of the session the ToF module was fitted and plugged in, but the robot did not detect it: the SDK distance subscription and the text command \texttt{ir\_distance\_sensor distance 1--4 ?} (after \texttt{ir\_distance\_sensor measure on}, which answered \texttt{ok}) returned 0 for all four slots, also after re-plugging.
+The range was therefore taken from the camera (Section~\ref{sec:range}).
+Everything else follows the brief. The consequence is discussed with the results: the camera range is not independent of the bearings in the way a ToF range would be, because both come from the same picture and the same $\alpha$.
+
+\section{Experimental setup}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=4.2cm,y=4.2cm,>=Stealth]
+\draw[gray!60,dashed] (0,0)--(2.4,0);
+\fill[black!70] (2.4,-0.62) rectangle (2.43,0.72); \node[right,font=\small] at (2.43,0.72) {tag line (planned)};
+\foreach \y/\n/\c in {0/1/black,0.6/2/ctwo,-0.45/3/cthree}{\fill[\c] (2.38,\y-0.04) rectangle (2.40,\y+0.04); \node[left,font=\small,\c] at (2.37,\y) {Tag \n};}
+\draw[fill=gray!25,rounded corners=2pt] (-0.22,-0.08) rectangle (0.06,0.08);
+\fill (0,0) circle (0.018) node[below=3pt,font=\small] {camera $(0,0)$};
+
+\draw[->,thick] (0,0)--(0.35,0) node[above,font=\small] {$+x$};
+\draw[->,thick] (0,0)--(0,0.35) node[left,font=\small] {$+y$};
+\draw[fill=gray!10,dashed,rounded corners=2pt] (1.0,-0.08) rectangle (1.28,0.08); \fill (1.22,0) circle (0.014) node[below=3pt,font=\small] {halfway};
+\draw[|<->|] (0,-0.75)--(2.4,-0.75) node[midway,below,font=\small] {$D$ (camera at the start to the tag line)};
+\draw[|<->|] (0,-0.3)--(1.22,-0.3) node[midway,below,font=\small] {$s$ (travel)};
+\draw[<->] (2.5,0)--(2.5,0.6) node[midway,right,font=\small] {$y_2$};
+\draw[<->] (2.5,0)--(2.5,-0.45) node[midway,right,font=\small] {$y_3<0$};
+
+\end{tikzpicture}
+\caption{Plan view of the planned layout ($D=2.40$\,m, $y_2=+0.60$\,m, $y_3=-0.45$\,m). The camera at the start is the origin. The layout as built is in Fig.~\ref{fig:arena} and its taped distances in Table~\ref{tab:pairs}.}
+\label{fig:layout}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\linewidth]{\FigDir/fig_arena.png}\hfill\includegraphics[width=0.49\linewidth]{\FigDir/fig_arena_half.png}
+\caption{The arena as built, seen by the robot's camera in trial~1 (frames of \texttt{logs/trials/trial01.mp4}). Left: at the start. Right: at halfway; the overlay shows the estimate computed on line during the session with the noise numbers of that moment, before the corrections of Sections~\ref{sec:noise} (the final numbers are in the tables).}\label{fig:arena}
+\end{figure}
+
+\textbf{Layout and the hardware limits.} The tags are 150\,mm AprilTags (\texttt{tag36h11}, IDs 1, 2, 3) printed on A4 sheets.
+They were not on one board: Tag~2 stood on a bedside cabinet, Tag~1 on a stand in the middle and Tag~3 on a box (Fig.~\ref{fig:arena}), each set by hand at the same distance from the start line and facing the robot.
+Collinearity was therefore not guaranteed by construction, as the brief recommends; the taped centre-to-centre distances do add up ($46+60=106$\,cm), so the centres lie on one straight line, but whether that line is square to the path was not checked separately.
+The brief's rule keeps every tag inside the picture and within range at both stops: $1.6\le D\le2.6$\,m and $|y_i|\le D/4$.
+The layout as built has $D\approx2.40$\,m (taped, camera lens to the tag line), Tag~2 46\,cm to the left and Tag~3 60\,cm to the right of Tag~1 (taped after the trials).
+Its largest bearing is about $26^\circ$ (Tag~3 at halfway), well inside the $\pm45^\circ$ the 720p picture spans with $\alpha=\AlphaPx$\,px.
+At the start each tag's square is 37--40 pixels wide (session log of \texttt{check}).
+
+\textbf{Reference points (K1, K2).} Bearings are measured at the camera, so the camera lens at the start is the origin, $+x$ points through Tag~1 and $+y$ to the left.
+Tag~1 is at $(D,0)$, Tag~2 at $(D,y_2)$, Tag~3 at $(D,y_3)$.
+The range is measured at the camera lens itself (Section~\ref{sec:range}), so $\Delta x=0$ and $D_r=r$.
+The camera lens was taped to sit over the robot's centre (0\,cm ahead), so turning on the spot does not move it, and in a straight drive the camera and the robot's centre travel the same $s$.
+
+\textbf{Which surface the range measures.} The camera range measures the plane of Tag~1's square, the surface the brief associates with Tag~1. The floor and the ToF beam width play no part.
+
+\section{Sensors and measurements}
+\subsection{Identifying the tags and measuring bearings}
+The camera is fixed to the chassis: the gimbal is centred and set to follow the chassis (SDK \texttt{CHASSIS\_LEAD}), so it looks straight ahead and turns only with the robot.
+Every picture of the 720p stream (1280 pixels wide) goes to OpenCV's AprilTag detector, with sub-pixel corners.
+A tag counts as identified only when its ID is decoded, so Tag~1, Tag~2 and Tag~3 are never confused.
+The centre of each tag in the picture is the intersection of the two diagonals of its four corners (the projected centre of the square; the mean of the corners is not).
+Its column $u$ gives the bearing (N2), left of centre positive, as $+y$ is:
+\[
+\beta=\arctan\frac{u_0-u}{\alpha},\qquad \alpha=\AlphaPx\text{ px},\quad u_0=\UzeroPx\text{ px}.
+\]
+Only pictures that show all three tags are used. The filter uses \emph{relative} bearings $z=\beta_i-\beta_1$ from one picture (N1): the robot's heading error shifts both bearings equally and cancels, and the angles are subtracted, never the columns.
+
+\textbf{Why our own detector rather than DJI's marker recognition.} DJI's recognition identifies its official red markers to 3\,m only with its identification distance set to the maximum, a setting the Python SDK does not expose, and it reports the marker position as a 0--1 fraction of the picture.
+The AprilTag detector reports the corners to a fraction of a pixel, needs no special setting, and was already tested on this robot in Phase~4 (a 15\,cm tag at 2.35\,m).
+DJI's recognition stays available in the code as a check (\texttt{run5.py check --dji}).
+
+\subsection{The camera constant $\alpha$}\label{sec:alpha}
+$\alpha$ scales every bearing, and through $\tan z$ the whole map across the path: an $\alpha$ 1\,\% too small makes $d_{23}$ about 10\,mm short (Table~\ref{tab:sens}).
+The brief quotes $\alpha=905$\,px. The Phase~4 intrinsic matrix of this robot's 720p stream has $f_x=634$\,px, and there it matched the taped layout to $0.2^\circ$ at a $14^\circ$ bearing.
+The two differ by 43\,\%, far more than any calibration noise, so $\alpha$ was measured on the robot without using any tag-to-tag tape.
+The robot turned on the spot by IMU-measured angles from $-12^\circ$ to $+12^\circ$ in front of Tag~1.
+The model $u=u_0-\alpha\tan\beta(\psi)$ was fitted, where $\beta(\psi)$ includes the sideways move of the camera, which sits \GeoCam\,cm ahead of the turning centre.
+Result: $\alpha=\AlphaFit$\,px with a fit rms of \AlphaRms\,px, far above the 3\,px acceptance limit set before the session.
+The returns to $0^\circ$ put Tag~1 at columns 627, 599 and 563\,px, so the robot slid sideways while turning on the carpet and the model did not hold.
+The fit was therefore not used, and the Phase~4 value $\alpha=\AlphaPx$\,px, $u_0=\UzeroPx$\,px was kept.
+
+\subsection{The range: from the camera, because the ToF sensor was not detected}\label{sec:range}
+The code reads the ToF sensor through the SDK's distance subscription. On the day, all four slots read 0 (80 readings over 4\,s, before and after re-plugging and with \texttt{measure on}), so no ToF range was available.
+The range was taken instead from Tag~1's picture. For a square facing the camera, its width in the picture is $\alpha w/Z$ wherever it sits across the picture, so
+\[ r=\frac{\alpha\,w}{w_\text{px}},\qquad w=0.150\text{ m}, \]
+where $w_\text{px}$ is the mean length of the top and bottom edges of the square (sub-pixel corners) and $Z$ the depth from the lens to the tag (\texttt{robot\_io.CameraRange}).
+At the start, \TofN{} such readings are averaged. The range enters the filter once, as the starting value of $D$ with variance $\sigma_r^2$ (K7).
+At 2.4\,m the square is about 40\,px wide, so 0.1\,px of corner error is 6\,mm of range, and an error of 1\,\% in $\alpha$ or in the printed size is 1\,\% of range.
+
+\subsection{Odometry and the half-distance drive}
+The robot drives with the SDK's speed command along $x$, ramping to \Vmax\,m/s.
+A small heading hold on the IMU ($\YawGain^\circ$/s per degree of heading change) keeps it straight.
+It brakes so as to stop when odometry reaches $D_r/2$. The travel $s_o$ is read after it has come to rest.
+Placing the robot by hand left Tag~1 5--12$^\circ$ off centre in the first attempts, which the trial code rejects before moving ($|\beta_1|>3^\circ$). From trial~1 on, the robot therefore turned on the spot before each trial until Tag~1 was within $0.4^\circ$ of the picture centre (\texttt{run5.py aim\_at\_tag1}); the five trials started at $\beta_1$ between $-0.16^\circ$ and $+0.40^\circ$.
+Two odometries are logged: the DJI chassis position (SDK) and our integration of the four wheel speeds (Phase~4 calibration).
+The one with the smaller error in the N7 runs, \TravelSrc, was used (Table~\ref{tab:travel}).
+
+\section{The three noise numbers (N1--N8)}\label{sec:noise}
+All three were measured in separate calibration runs before the five trials, never from the tag-to-tag distances.
+
+\textbf{Bearing noise $\sigma_\text{rel}$ (N3--N5).} With the robot parked at halfway, 220 pictures showed all three tags.
+The first of them was a picture left in the camera buffer from before the robot was parked: it reached the program 0.465\,s before the second (the others came every 0.03--0.04\,s) and shows the tags 35--140\,px away from all the others. With it, the spread was 0.0136\,rad. It was removed after the session, leaving \NBearFrames{} pictures.
+The standard deviation of $z_2=\beta_2-\beta_1$ was \SigRelTwo\,rad, and of $z_3$ \SigRelThree\,rad.
+The floor $\sqrt2/\alpha=\SigRelFloor$\,rad (one pixel of flicker in each of two markers) gives
+$\sigma_\text{rel}=\SigRel$\,rad ($\SigRelDeg^\circ$), $R=\sigma_\text{rel}^2=\RVal$.
+\begin{figure}[H]\centering\fig{fig_noise_bearing.png}{0.95}{figure: N3 relative bearings at halfway}\caption{N3: the relative bearings over the calibration burst, robot parked at halfway.}\end{figure}
+
+\textbf{Range noise $\sigma_r$ (N6).} The robot faced the tags at three tape-measured lens-to-tag distances spanning $D$ and took 50 camera-range readings at each (Table~\ref{tab:range}).
+The bias is the mean reading minus the tape. The three biases do not agree: $+4.0$\,\%, $-6.2$\,\% and $-5.2$\,\%.
+A camera range is a scale measurement, so its error should keep one sign; a change of sign points to a mistaken tape reading or a robot not square to the tags, which was not found on the day.
+The straight-line fit through the three points ($+160$\,mm $-12.9$\,\% of the reading) leaves 54\,mm, and at the start check it predicts $-168$\,mm at $r=2.55$\,m, where the tape gave $+150$\,mm.
+The correction was therefore \emph{not} applied, and the brief's other option was used: no bias correction and $\sigma_r=5$\,\% of the reading (about 120\,mm at $D$).
+This choice was made after the trials, from these calibration runs alone, without the tag-to-tag tape. With the fitted correction instead, every halfway reading (both tags) is rejected in trials 2 and 3, and $d_{23}$ grows by up to 7\,cm (\texttt{logs}, recomputable with \texttt{range\_correction: linear}).
+\begin{table}[H]\centering\small
+\caption{N6: camera range against the tape (50 readings per distance).}\label{tab:range}
+\begin{tabular}{ccccc}\toprule
+tape (cm) & mean reading (cm) & sd (mm) & bias (mm) & bias (\%)\\\midrule
+\tab{tab_range.tex}{5}
+\bottomrule\end{tabular}
+\end{table}
+
+\textbf{Travel noise $\sigma_s$ (N7).} Three straight drives of about $D/2$ were taped (front-armour mark before and after):
+\begin{table}[H]\centering\small
+\caption{N7: three drives of about $D/2$: odometry against the tape.}\label{tab:travel}
+\begin{tabular}{ccccccc}\toprule
+drive & tape & SDK & SDK$-$tape & wheels & wheels$-$tape & heading\\ & (cm) & (cm) & (mm) & (cm) & (mm) & ($^\circ$)\\\midrule
+\tab{tab_travel.tex}{7}
+\bottomrule\end{tabular}
+\end{table}
+The root-mean-square differences are \TravelRmsSdk\,mm (SDK) and \TravelRmsWheel\,mm (wheels), so $\sigma_s=\SigS$\,mm.
+
+\textbf{N8.} The range and the travel are biases as much as noise: averaging 50 readings shrinks the flicker but not a scale error.
+So the filter uses the range once (K7) and the odometry once (K8), each with its full $\sigma$.
+
+\section{The estimator}
+\subsection{Model}
+The state has four numbers, $\bm x=(D,\,s,\,y_2,\,y_3)$: the depth of the tag line from the camera at the start, the distance actually travelled, and where Tags~2 and 3 sit along the line.
+\begin{itemize}
+\item \textbf{Collinearity} is used in the model itself: the three tags share one depth $D$, so there is one depth instead of three.
+\item \textbf{The range} is the starting value of $D$, with variance $\sigma_r^2$ (K7). \textbf{The odometry} is the starting value of $s$, with variance $\sigma_s^2$ (K8).
+\item \textbf{The bearings} then correct all four. A reading of Tag $i$ from depth $a$ predicts $h=\operatorname{atan2}(y_i,a)$, with $a=D$ at the start and $a=D-s$ at halfway.
+\end{itemize}
+Nothing moves between readings: the tags are fixed and, once the drive is over, $s$ is a fixed number. So the prediction is $\bar{\bm x}=\bm x$, $\bar P=P$, with no motion model and no $Q$ (K11).
+The starting guesses $y_i=(D-s)\tan z$ from the first halfway picture get a loose $\sigma=0.300$\,m because they are guesses, not measurements (K9, K10).
+
+\subsection{One reading, step by step (K12--K24)}
+For a relative bearing $z$ of Tag $i$:
+\begin{align*}
+q&=a^2+\bar y_i^2, & h&=\operatorname{atan2}(\bar y_i,a), & e&=\wrapf(z-h),\\
+H&=\Big[-\tfrac{\bar y_i}{q},\ \pm\tfrac{\bar y_i}{q},\ \tfrac{a}{q},\ 0\Big], & \bm g&=\bar P H^\top, & S&=H\bm g+R,\\
+d^2&=e^2/S\ \ (\text{reject if }>3.84), & K&=\bm g/S, & \bm x&=\bar{\bm x}+Ke,\quad P=\bar P-\bm g\bm g^\top/S.
+\end{align*}
+The $s$ entry of $H$ is $+\bar y_i/q$ for a halfway reading and 0 for a start reading, and the $a/q$ entry sits in the column of $y_i$. Every division is by the single number $S$, so no matrix is ever inverted. After every reading the code checks that no diagonal entry of $P$ has grown and that $P$ is symmetric (K24); this \POK{} in every trial.
+The gate 3.84 is the 95\,\% point of $\chi^2$ with one degree of freedom (Lecture~13C).
+Readings are processed in the order they were taken: the start pictures (Tag~2 then Tag~3 in each), then the halfway pictures, one pass.
+
+\textbf{Test against the worked example.} Before any robot data, \texttt{kf.update} (K11--K24) was run on the brief's worked example by \texttt{tests/test\_worked\_example.py}.
+It reproduces every printed number: the initial state, $q$, $h$, $e$, $H$, $\bm g$, $S$, $d^2$, $K$, the updated state and $\sqrt{P}$, and all rows of the 1/10/100-pass table:
+\IfFileExists{pytest_output.txt}{\lstinputlisting{pytest_output.txt}}{\todo{pytest output}}
+
+\subsection{After the last reading (K25--K29)}
+$d_{12}=|y_2|$, $d_{13}=|y_3|$, $d_{23}=|y_2-y_3|$, with $\sigma_{12}=\sqrt{P_{y_2y_2}}$, $\sigma_{13}=\sqrt{P_{y_3y_3}}$ and $\sigma_{23}=\sqrt{P_{y_2y_2}+P_{y_3y_3}-2P_{y_2y_3}}$.
+The cross term is kept because $y_2$ and $y_3$ share the same scale error.
+Each tag is plotted at $(D,y_i)$ with its 95\,\% ellipse, whose semi-axes are $2.448\times$ the square roots of the eigenvalues of the $(D,y_i)$ block of $P$.
+
+\section{Trials}
+Each trial ran with the same start mark, layout and settings: aim at Tag~1, start burst and range, drive of $D_r/2$, halfway burst.
+The camera range at the start varied between 2.35 and 2.42\,m over the trials, so the robot was placed within a few centimetres of the same mark each time.
+The raw columns, ranges and odometry are saved in \texttt{logs/trials/trialNN.json}, and the filter is re-run from these files for this report.
+\begin{figure}[H]\centering\fig{fig_drive.png}{0.95}{figure: drive profiles}\caption{The half-distance drives: odometry travel and IMU heading change. Mean $|$heading change$|$ at the stop \MeanDyaw$^\circ$.}\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Per trial: initial range $r$, range at the camera $D_r$, odometry travel $s_o$, taped travel, and the estimate ($\pm1\sigma$). Mean $d^2$ and rejected/total readings (K28).}\label{tab:trials}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccccccccc}\toprule
+trial & $r$ (cm) & $D_r$ (cm) & $s_o$ (cm) & tape $s$ (cm) & $D$ (cm) & $s$ (cm) & $y_2$ (cm) & $y_3$ (cm) & mean $d^2$ & rej.\\\midrule
+\tab{tab_trials.tex}{11}
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Pairwise distances: estimate $\pm1\sigma$ (cm), tape (cm) and error = estimate $-$ tape (mm). Tape: $d_{12}=\TapeBC$, $d_{13}=\TapeBD$, $d_{23}=\TapeCD$\,cm.}\label{tab:pairs}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c ccc ccc ccc}\toprule
+& \multicolumn{3}{c}{Tags 1--2} & \multicolumn{3}{c}{Tags 1--3} & \multicolumn{3}{c}{Tags 2--3}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+trial & est. & tape & err. & est. & tape & err. & est. & tape & err.\\\midrule
+\tab{tab_pairs.tex}{10}
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Error summary over the trials (mm). If all errors of a pair share a sign, the cause is a scale error from the range or the odometry, not noise.}\label{tab:summary}
+\begin{tabular}{cccccc}\toprule
+pair & mean $|$error$|$ & range of errors & mean error (signed) & all one sign & mean filter $\sigma$\\\midrule
+\tab{tab_summary.tex}{6}
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering\fig{fig_map.png}{0.75}{figure: map with 95\% ellipses}\caption{The estimated tag positions of every trial with their 95\,\% ellipses (K29); crosses: tape.}\end{figure}
+\begin{figure}[H]\centering\fig{fig_errors.png}{0.8}{figure: errors per trial}\caption{Errors of the pairwise distances, with the filter's $\pm1\sigma$.}\end{figure}
+
+\subsection{Range against odometry (K27)}
+\begin{table}[H]\centering\small
+\caption{How far the bearings moved the range and the odometry. Last column: the filter's $s$ minus the taped travel.}\label{tab:k27}
+\begin{tabular}{cccccccc}\toprule
+trial & $D_r$ (cm) & $D$ (cm) & $D-D_r$ (mm) & $s_o$ (cm) & $s$ (cm) & $s-s_o$ (mm) & $s-$tape (mm)\\\midrule
+\tab{tab_k27.tex}{8}
+\bottomrule\end{tabular}
+\end{table}
+On average the bearings moved $D$ by \MeanDD\,mm and $s$ by \MeanDS\,mm. That is the measured disagreement between the distance sensor and the odometry.
+Against the taped start-to-tag-line distance (\TapeD\,cm), the range alone was off by \MeanErrDr\,mm on average and the filter's $D$ by \MeanErrD\,mm.
+Against the taped travel, the odometry was off by \MeanErrSo\,mm and the filter's $s$ by \MeanErrS\,mm.
+The filter trusts the odometry ($\sigma_s=11$\,mm) far more than the camera range ($\sigma_r\approx120$\,mm), so the bearings corrected the range and left the odometry almost alone: $s$ moved by about 1\,mm, $D$ by $+32$\,mm on average.
+That agrees with the tape: the range alone read 21.5\,mm short of the taped 2.40\,m, the filter's $D$ 10.3\,mm long, so the correction went the right way and halved the error. The start position varied by a few centimetres between trials, which limits this comparison to about $\pm3$\,cm.
+The odometry agreed with the taped travel to 4.6\,mm on average.
+
+\subsection{Was $\sigma_\text{rel}$ honest? (K28)}
+\begin{figure}[H]\centering
+\begin{minipage}{0.48\linewidth}\centering\fig{fig_d2.png}{1.0}{figure: d2 histogram}\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering\fig{fig_converge.png}{1.0}{figure: convergence}\end{minipage}
+\caption{Left: $d^2$ of the accepted readings against $\chi^2_1$. Right: the state of trial~1 after every reading.}
+\end{figure}
+The mean $d^2$ over the accepted readings is \MeanDtwo, with \NRej{} of \NRead{} readings rejected.
+This is far below 1, yet 149 readings were rejected: all 50 halfway readings of Tag~3 in trials 1--3 (49 in trial~2), and none in trials 4 and 5.
+Both facts have one cause. Within a burst the robot stands still, so the 50 readings repeat almost the same number: the parked flicker was 0.0006\,rad, four times below the $\sqrt2/\alpha$ floor that sets $\sigma_\text{rel}$. The accepted readings therefore have small $d^2$, and they are not independent, so the filter's $\sigma$ shrinks as if it had 200 independent readings.
+The rejections are not noise: a whole tag at one stop disagrees with the rest by more than the gate, every picture alike. A systematic disagreement of that kind is what the model cannot represent, a Tag~3 not at the common depth $D$ (Section~\ref{sec:rel}).
+So $\sigma_\text{rel}$ is honest for the picture-to-picture flicker but not for the errors that matter here, which are systematic.
+
+\section{Discussion}
+\subsection{What the model assumes that the arena may not honour}
+Each effect below was computed by feeding the filter noiseless readings from a disturbed arena with the planned layout (\texttt{scripts/sensitivity.py}):
+\begin{table}[H]\centering\small
+\caption{Effect of each departure from the model on $D$ and on the pairwise distances (mm). Noiseless readings, 25 pictures per stop.}\label{tab:sens}
+\begin{tabular}{p{7.4cm}ccccc}\toprule
+departure & $D$ & $d_{12}$ & $d_{13}$ & $d_{23}$ & rejected\\\midrule
+\tab{tab_sens.tex}{6}
+\bottomrule\end{tabular}
+\end{table}
+\begin{itemize}
+\item \textbf{Tag line not square to the path.} The model gives all three tags the same depth $D$. If the tag line is turned by $\gamma$, Tag $i$ really sits at depth $D-y_i\sin\gamma$.
+The filter absorbs this as wrong $y_i$: at $2^\circ$, $d_{12}$ and $d_{13}$ are off by about 7\,mm in opposite directions while $d_{23}$ hardly changes.
+Here the tags stood on separate furniture, set by hand at the same distance from the start line, so this effect was not controlled.
+\item \textbf{Sideways drift on the way to halfway.} The model puts the halfway camera on the $x$ axis. A 2\,cm sideways offset shifts the halfway bearings and moves the distances by 1--3\,mm.
+The heading hold limited the heading change to \MeanDyaw$^\circ$ on average. The SDK's sideways position could not be used to measure the drift: its frame is fixed when the subscription starts, and the robot was turned between trials to aim at Tag~1.
+\item \textbf{Heading error} cancels exactly in the relative bearings (Table~\ref{tab:sens}): the camera is fixed to the chassis, so the heading is the only rotation.
+\item \textbf{Camera constant.} A 1\,\% error in $\alpha$ scales every $\tan z$ and makes $d_{23}$ about 10\,mm short. This is why $\alpha$ was measured (Section~\ref{sec:alpha}).
+\item \textbf{Range and odometry.} With honest noise numbers, a range 5\,\% high leaves $d_{23}$ about 1\,\% long, not 10.5\,\%, because the bearings pin $D/s$ and the more trusted odometry pulls $D$ back.
+With an over-confident $\sigma_r$, the same bias passes straight into the map, and the gate rejects the halfway readings instead of using them. This is why both $\sigma$'s were measured, and why the rejection count is reported.
+\item \textbf{Sensor offset $\Delta x$.} With a ToF sensor, a 1\,cm error in $\Delta x$ is a 1\,cm error in $D_r$, of which the filter keeps about 8\,mm. The camera range has no offset ($\Delta x=0$).
+\item \textbf{A camera range is not an independent sensor.} It uses the same picture and the same $\alpha$ as the bearings, so an error in $\alpha$ scales the range and the bearings together instead of being caught by one of them. The odometry, with $\sigma_s=11$\,mm, is the only independent source of size here.
+\end{itemize}
+
+\subsection{Reliability of the map}\label{sec:rel}
+\textbf{Scale error or noise?} The errors of $d_{12}$ are positive in all five trials (mean $+27$\,mm) and those of $d_{13}$ negative in all five (mean $-30$\,mm), while $d_{23}$ scatters around $-3$\,mm (range $-24$ to $+13$\,mm).
+A scale error from the range or the odometry would make all three distances too long or too short together. Here two distances err in opposite directions by the same amount and their sum is almost right.
+That is the signature of Table~\ref{tab:sens}'s first departure, a tag line that is not at one depth square to the path: the filter reads it as Tag~1 sitting about 3\,cm too far toward Tag~2.
+The sensitivity table gives $\pm7$\,mm for a $2^\circ$ turn, so the errors correspond to a turn of about $8^\circ$ or, equally, to one tag standing a few centimetres in front of or behind the others. With the tags on separate furniture that is plausible, and Tag~3's rejected halfway readings point at Tag~3.
+An uncorrected lens distortion, which grows with the off-centre angle, would have a similar effect on the outer tags and cannot be ruled out with these data.
+Averaging more trials would not remove these errors, since all five share them.
+
+\textbf{Inside the filter's $2\sigma$?} No. The filter's $\sigma$ is 4--5\,mm for $d_{12}$ and $d_{13}$ and 9\,mm for $d_{23}$; the errors of $d_{12}$ and $d_{13}$ are 3--9 times larger, while $d_{23}$ stays within about $2.5\sigma$.
+The filter is over-confident here because it assumes independent readings and a common depth, and neither held.
+
+\textbf{What limits the size of the map.} With $\sigma_r\approx120$\,mm, the size comes almost entirely from the odometry: the bearings pin $D/s$, and $s$ is known to 11\,mm, so $\sigma_D$ stops at about 21\,mm (Table~\ref{tab:trials} and the convergence plot). $d_{23}$, the distance most sensitive to scale, has a mean error of only $-3$\,mm, consistent with that.
+
+\textbf{Tag visibility.} Every burst of every trial collected its 50 pictures with all three tags identified, at the start and at halfway, with the squares 38--89\,px wide; no trial was lost to visibility. (How many pictures each burst looked at was not logged.) The check before the trials found all three tags in 183 of 195 pictures.
+
+\textbf{What would make the map better.} One flat board for the three tags, squared to the path, as the brief recommends; a working ToF sensor, independent of the camera; and a calibration of the lens distortion.
+
+\section{Code, data and video}
+\begin{itemize}
+\item \texttt{rm\_map/kf.py}: the filter, K6--K29 one function each; \texttt{tests/test\_worked\_example.py}: the worked example (10 tests).
+\item \texttt{rm\_map/tags.py}: tag identification and $\beta=\arctan((u_0-u)/\alpha)$; \texttt{rm\_map/robot\_io.py}: SDK interface and the offline simulator used to test the code.
+\item \texttt{run5.py}: the session (geometry, check, $\alpha$, N3--N7, trials, tape, report); \texttt{scripts/analyze.py}: this report's numbers and figures.
+\item \texttt{logs/}: every raw reading of the calibration runs and the trials. Video: \videolink.
+\end{itemize}
+\end{document}

@@ -1,0 +1,57 @@
+[35mPHASE 5 SESSION - every step in order; finished steps can be skipped[0m
+[36mGEOMETRY - tape on the robot (robot standing on the floor)[0m
+  Bearings are measured at the camera, so the camera lens is the origin.  The distance sensor reads from
+  its own front face.  Measure along the robot's forward direction:
+[33m  RANGE FROM THE CAMERA (Tag 1 width in the picture): measured at the lens, no sensor offset.[0m
+[36m  camera lens ahead of the robot centre (cm): [0m[36m  0.0 cm - correct? [Y/n]: [0m[36m  planned D: camera lens at the start to the board (tag line) (cm): [0m[36m  240.0 cm - correct? [Y/n]: [0m[32m  saved.  The lower edge of the sensor beam meets the floor about 5.7 x 10 cm = 0.57 m ahead.[0m
+[35mSTEP 2/8 check[0m
+[36mCHECK - robot on the start mark facing Tag 1; nothing moves[0m
+[36mconnecting to the robot (rndis) ...[0m
+[32m  connected, battery nan %[0m
+  pictures 186:  Tag 1 in 182, Tag 2 in 178, Tag 3 in 182, all three in 178
+  bearings: Tag 1 +0.70, Tag 2 +14.92, Tag 3 -10.13 deg   (tag size in the picture 37/38/38 px)
+  planned layout would give about Tag 2 +14.0, Tag 3 -10.6 deg
+  distance sensor: 2.550 m (sd 4.7 mm over 30) -> D_r = 2.550 m at the camera
+  all four sensor slots (mm): [2540.6824824833625, 0, 0, 0]  (tof_index = 0)
+[32m  CHECK OK[0m
+[35mSTEP 3/8 alpha (optional, 1 minute)[0m
+[36m  measure alpha by turning the robot? [Y/n]: [0m[36mALPHA - the robot turns on the spot: -12 ... +12 deg, looking at Tag 1 (about 60 s)[0m
+[36m  Robot at the start facing Tag 1, free to turn. ENTER = go [0m  turned  -0.00 deg, gimbal +0.00 deg   Tag 1 at column   626.7 px
+  turned -11.51 deg, gimbal +0.00 deg   Tag 1 at column   483.7 px
+  turned  -7.20 deg, gimbal +0.00 deg   Tag 1 at column   524.1 px
+  turned  -3.72 deg, gimbal +0.00 deg   Tag 1 at column   556.6 px
+  turned  +0.93 deg, gimbal +0.00 deg   Tag 1 at column   599.4 px
+  turned  +4.59 deg, gimbal +0.00 deg   Tag 1 at column   632.8 px
+  turned  +8.36 deg, gimbal +0.00 deg   Tag 1 at column   665.6 px
+  turned +12.47 deg, gimbal +0.00 deg   Tag 1 at column   704.1 px
+  turned  +0.49 deg, gimbal +0.00 deg   Tag 1 at column   562.9 px
+  gimbal term +0: alpha 511.6 px, u0 647.3 px, rms 16.11 px
+  gimbal term +1: alpha 511.6 px, u0 647.3 px, rms 16.11 px
+  gimbal term -1: alpha 511.6 px, u0 647.3 px, rms 16.11 px
+  fit: alpha = 511.6 px, u0 = 647.3 px, start offset +6.23 deg (rms 16.11 px)
+  for comparison: brief 905 px; Phase 4 intrinsic matrix 634 px
+[35mSTEP 4/8 bearing noise[0m
+[36mN3-N5 BEARING NOISE - robot parked at HALFWAY, facing Tag 1, still[0m
+[36m  Robot at halfway (about D/2 from the start, on the path), all three tags in view. ENTER = record [0m  220 pictures:  sd(z2) = 0.013616 rad (0.7801 deg),  sd(z3) = 0.010554 rad
+  floor sqrt(2)/alpha = 0.002230 rad  ->  sigma_rel = 0.013616 rad,  R = 1.854e-04
+[35mSTEP 5/8 range noise[0m
+[36mN6 RANGE NOISE - the board at three tape-measured distances from the SENSOR face, 50 readings each[0m
+  Suggested sensor-to-board distances spanning D: 1.10, 1.80, 2.60 m.
+  Easiest: move the ROBOT (not the board), facing the board squarely, and tape from the sensor face.
+[33m  CAMERA RANGE: tape from the CAMERA LENS to the board (wherever it says "sensor").[0m
+[36m  [1/3] place the robot about 1.10 m from the board. Taped sensor-to-board distance (cm): [0m[36m  110.0 cm - correct? [Y/n]: [0m      mean reading 1.1445 m  (sd 3.5 mm)  bias +44.5 mm  (+4.0 %)
+[36m  [2/3] place the robot about 1.80 m from the board. Taped sensor-to-board distance (cm): [0m[36m  180.0 cm - correct? [Y/n]: [0m      mean reading 1.6883 m  (sd 8.9 mm)  bias -111.7 mm  (-6.2 %)
+[36m  [3/3] place the robot about 2.60 m from the board. Taped sensor-to-board distance (cm): [0m[36m  260.0 cm - correct? [Y/n]: [0m      mean reading 2.4648 m  (sd 9.9 mm)  bias -135.2 mm  (-5.2 %)
+  bias corrected as +160.1 mm -12.88 % of the reading; largest error left 54.2 mm -> sigma_r = 54.2 mm (DJI figure would be 5 % = 120 mm at D)
+[31m  the bias changes a lot with distance (a scale error?): check the sensor sees the board, not the floor[0m
+[35mSTEP 6/8 travel noise[0m
+[36mN7 TRAVEL NOISE - three straight drives of about D/2, each taped[0m
+[36m  [1/3] robot on the start mark (mark the floor at the FRONT armour centre). ENTER = drive 1.20 m [0mException in thread Thread-1 (_task):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/ameen/rm_venv/lib/python3.12/site-packages/robomaster/conn.py", line 296, in _task
+    self._sock.sendto(buf, addr)
+OSError: [Errno 101] Network is unreachable

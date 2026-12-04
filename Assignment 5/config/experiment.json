@@ -1,0 +1,42 @@
+{
+  "_comment": "Phase 5 experiment constants, the same for every trial. Frame (K1): origin = camera at the start, +x through Tag 1, +y to the left.",
+
+  "tag_family": "tag36h11",
+  "tag_ids": [1, 2, 3],
+  "tag_size_m": 0.15,
+
+  "_camera": "720p stream (1280 px wide). alpha = focal length in pixels, u0 = optical-axis column. Default = the Phase 4 720p intrinsic matrix (fx, cx), which matched the taped Phase 4 layout to 0.2 deg. `run5.py alpha` measures alpha by turning the robot (IMU) in front of Tag 1 and overwrites these.",
+  "alpha_px": 634.06,
+  "u0_px": 634.52,
+  "_alpha_source": "Phase 4 nominal 720p intrinsic matrix",
+  "K_sim": [[634.06, 0.0, 634.52], [0.0, 632.52, 365.16], [0.0, 0.0, 1.0]],
+
+  "range_source": "camera",
+  "_range_source": "camera = Tag 1 width in the picture (r = alpha*0.150/w_px, at the lens); tof = ToF module. ToF not detected on 2026-12-04 (all 4 slots read 0).",
+  "tof_index": 0,
+  "tof_hz": 20,
+  "tof_readings": 50,
+
+  "odom_hz": 10,
+  "wheel_radius_m": 0.05,
+  "esc_sign": [1, -1, -1, 1],
+  "esc_side": [1, -1, -1, 1],
+  "rpm_deadband": 10,
+  "_odom": "ESC signs and deadband measured in Phase 4 (odomcal 2026-11-28) on the same robot",
+
+  "travel_source": "sdk",
+  "v_max_mps": 0.20,
+  "accel_mps2": 0.25,
+  "decel_mps2": 0.40,
+  "stop_lead_s": 0.05,
+  "yaw_hold_dps_per_deg": 2.0,
+  "settle_s": 1.5,
+  "drive_timeout_s": 15.0,
+
+  "burst_frames": 50,
+  "noise_frames": 220,
+  "start_beta1_max_deg": 3.0,
+
+  "gate_d2": 3.84,
+  "guess_sigma_m": 0.300
+}
