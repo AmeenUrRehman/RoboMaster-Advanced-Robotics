@@ -87,7 +87,7 @@ Assessment 1 also reports odometry error against tape measurements (0.35 m, 2.4 
 | `Assignment 1/` | SDK teleop and telemetry script, environment loader, ping and telemetry analysis, ROS 2 bag and odometry plots, `report/` (LaTeX and PDF) |
 | `Assignment 2/` | ROS 2 package `rm_flatness_nav`, logs of every run (including failed ones), figures, photos, `report/` (LaTeX and PDF) |
 | `Assignment 3/` | Python package `rm_odom_tag` (Kalman filter, tag detector, controller), `run_trials.py` session driver, tests, logs and on-board videos of every trial (`logs/trials/`, excluded runs in `logs/trials_invalid/`), `report/`, `presentation/` |
-| `Assignment 5/` | Phase 5, mapping three tags with bearings and one range: four-state Kalman filter `rm_map/kf.py` (K6-K29), worked-example test, `run5.py` session, logs and on-board videos of the 5 trials, `report/` and `Phase5_Report_Ameen_202527430.pdf` |
+| `Assignment 5/` | Phase 5, mapping three tags with bearings and one range: four-state Kalman filter `rm_map/kf.py` (K6-K29), worked-example test, `run5.py` session, logs and on-board videos of the 5 trials, `report/`, `presentation/` and `Phase5_Report_Ameen_202527430.pdf` |
 | `Tag/` | the three printable AprilTags (IDs 1, 2, 3), A4 at 100% scale |
 | `Assets/` | the script that generates the tags and the mission figure |
 | `Game/` | "RoboMaster Quest": a no-code browser game that explains the project to school students (open `Game/index.html`) |
