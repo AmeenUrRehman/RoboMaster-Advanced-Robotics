@@ -24,88 +24,22 @@
 
 \begin{document}
 
-%======================================================== 1 title + arena
-\begin{frame}{Mapping Three Tags with a Kalman Filter \hfill{\normalsize\color{mute}Ameen Ur Rehman (202527430)}}
-\small
-\begin{columns}[T]
-\column{0.46\textwidth}
-\includegraphics[width=0.85\linewidth]{../figures/fig_arena.png}\\[-1pt]
-{\scriptsize\color{mute}Robot camera at the start (trial 1).}
-\begin{itemize}
-\item RoboMaster EP + 720p camera, 3 AprilTags (150\,mm).
-\item Tags on a line $\approx2.40$\,m ahead: Tag 2 46\,cm left, Tag 3 60\,cm right.
-\item 50 frames at start $\to$ drive half way (odometry) $\to$ 50 frames.
-\item Each frame: $z=\beta_2-\beta_1$, $z=\beta_3-\beta_1$ $\Rightarrow$ 200 readings.
-\end{itemize}
-\column{0.54\textwidth}
-\textbf{\color{acc}Point 4: The arena}\\[2pt]
-\begin{center}
-\begin{tikzpicture}[x=1.9cm,y=1.9cm,>=Stealth,font=\scriptsize]
-\draw[gray!60,dashed] (0,0)--(2.4,0);
-\draw[thick] (2.4,0.58)--(2.4,-0.72);
-\foreach \y/\n in {0/1,0.46/2,-0.60/3}{\fill (2.4,\y) circle (0.035); \node[right,fill=white,inner sep=1pt] at (2.45,\y) {Tag \n};}
-\fill[acc] (0,0) circle (0.04) node[below=3pt] {start};
-\fill[acc!60] (1.29,0) circle (0.04) node[below=3pt] {halfway};
-\foreach \p in {0,1.29}{\foreach \y in {0,0.46,-0.60}{\draw[acc!45,thin] (\p,0)--(2.4,\y);}}
-\draw[->,thick,acc] (0.08,0.08)--(1.2,0.08) node[midway,above] {drive};
-\draw[|<->|] (0,-0.9)--(2.4,-0.9) node[midway,below] {$D$};
-\draw[|<->|] (0,-0.45)--(1.29,-0.45) node[midway,below] {$s$};
-\draw[<->] (3.0,0)--(3.0,0.46) node[midway,right] {$y_2$};
-\draw[<->] (3.0,0)--(3.0,-0.60) node[midway,right] {$y_3$};
-\end{tikzpicture}
-\end{center}
-\key{State (4 fixed numbers): $\mathbf{x}=(D,\ s,\ y_2,\ y_3)$\\
-$D$ = depth to tag line, $s$ = travel, $y_i$ = tag offset.}
-\end{columns}
-\end{frame}
-
-%======================================================== 2 prediction / correction
-\begin{frame}{Point 3: How are prediction and correction done?}
-\small
-\begin{columns}[T]
-\column{0.44\textwidth}
-\textbf{\color{acc}Start values (trial 1)}
-\begin{itemize}
-\item $D=2.410$\,m (camera range), $\sigma=120$\,mm
-\item $s=1.293$\,m (odometry), $\sigma=11$\,mm
-\item $y_2,y_3$: rough guess, $\sigma=300$\,mm
-\item $P_0=\operatorname{diag}(\sigma_D^2,\sigma_s^2,\sigma_y^2,\sigma_y^2)$, $R=(2.23\,\text{mrad})^2$
-\end{itemize}
-\textbf{\color{acc}Prediction}
-\[\mathbf{x}^-=\mathbf{x},\quad P^-=P\quad(Q=0)\]
-Tags never move, so prediction changes nothing and $P$ can only shrink.
-\column{0.56\textwidth}
-\textbf{\color{acc}Correction (one bearing at a time)}
-\vspace{-6pt}
-\begin{align*}
-h&=\operatorname{atan2}(y_i,\,a),\quad a=D\ \text{(start)},\ D-s\ \text{(half)}\\
-e&=z-h &&\text{innovation}\\
-S&=HPH^\top+R &&\text{spread of } e\\
-d^2&=e^2/S<3.84 &&\text{else reject}\\
-K&=PH^\top/S &&\text{gain}\\
-\mathbf{x}&\leftarrow\mathbf{x}+Ke,\quad P\leftarrow P-KSK^\top
-\end{align*}
-\vspace{-6pt}
-\key{\textbf{Example, reading 101} (first from halfway): $e=-9.7$\,mrad, $d^2=0.22$ (accepted), $D$: $2.413\to2.466$\,m. Tag looked smaller in angle $\Rightarrow$ farther away; $s$ is trusted, so $D$ grows.}
-\end{columns}
-\end{frame}
-
 %======================================================== 3 P
-\begin{frame}{Point 1: How is $P$ changing?}
+\begin{frame}{Point 1: How is $P$ changing? \hfill{\normalsize\color{mute}Ameen Ur Rehman (202527430)}}
 \small
 \begin{columns}[T]
 \column{0.47\textwidth}
 \includegraphics[width=0.92\linewidth]{fig/p_diag.png}
+\key{\footnotesize $\mathbf{x}=(D,s,y_2,y_3)$: depth, travel, tag offsets; $P$ = $4\times4$ covariance.}
 \column{0.53\textwidth}
 \begin{itemize}
 \item \textbf{Start view:} $\sigma_{y}$ drops $300\to25$\,mm, $\sigma_D$ stays 118\,mm. $\rho(D,y)=\pm1$: angles give the \emph{shape}, not the \emph{size}.
 \item \textbf{Halfway view:} ties $D$ to $s$ $\Rightarrow$ $\sigma_D$ $118\to21$\,mm, $\sigma_y\to5$\,mm.
-\item $\sigma_s$ stays 11\,mm: odometry fixes the scale.
-\item $P$ never grows ($Q=0$).
+\item $\sigma_s$ stays 11\,mm (odometry fixes the scale); $P$ never grows ($Q=0$).
 \end{itemize}
 \end{columns}
 \vspace{2pt}
-\centering\includegraphics[width=0.72\linewidth]{fig/p_heat.png}
+\vspace{-4pt}\centering\includegraphics[width=0.6\linewidth]{fig/p_heat.png}
 \end{frame}
 
 %======================================================== 4 state incl s
@@ -143,7 +77,7 @@ K&=PH^\top/S &&\text{gain}\\
 \end{frame}
 
 %======================================================== 6 K + summary
-\begin{frame}{Point 2: Kalman gain $K$, and summary}
+\begin{frame}{Point 2: Kalman gain $K$}
 \small
 \begin{columns}[T]
 \column{0.55\textwidth}
@@ -154,15 +88,80 @@ K&=PH^\top/S &&\text{gain}\\
 \item Peak at reading 101: the new view brings new information on $D$.
 \end{itemize}
 \column{0.45\textwidth}
-\key{\textbf{Summary}
-\begin{itemize}
-\item \textbf{Prediction:} nothing moves, $Q=0$.
-\item \textbf{Correction:} 200 scalar updates; $P$ only shrinks.
-\item \textbf{Start view} gives the shape, \textbf{halfway + odometry} give the size.
-\item \textbf{Gate} removed the systematic Tag 3 error.
-\item \textbf{Result (5 trials):} $\sigma_D\approx21$, $\sigma_y\approx5$\,mm; error $d_{23}=-3$\,mm.
-\end{itemize}}
+\vspace{20pt}
+\key{$|K|\,\sigma_\text{rel}$ = how far one typical (1$\sigma$) bearing moves each state, in mm.\\[3pt]
+Tag 3 has no halfway gain: its readings were rejected by the gate.}
 \end{columns}
 \end{frame}
 
+%======================================================== 2 prediction / correction
+\begin{frame}{Point 3: How are prediction and correction done?}
+\small
+\begin{columns}[T]
+\column{0.44\textwidth}
+\textbf{\color{acc}Start values (trial 1)}
+\begin{itemize}
+\item $D=2.410$\,m (camera range), $\sigma=120$\,mm
+\item $s=1.293$\,m (odometry), $\sigma=11$\,mm
+\item $y_2,y_3$: rough guess, $\sigma=300$\,mm
+\item $P_0=\operatorname{diag}(\sigma_D^2,\sigma_s^2,\sigma_y^2,\sigma_y^2)$, $R=(2.23\,\text{mrad})^2$
+\end{itemize}
+\textbf{\color{acc}Prediction}
+\[\mathbf{x}^-=\mathbf{x},\quad P^-=P\quad(Q=0)\]
+Tags never move, so prediction changes nothing and $P$ can only shrink.
+\column{0.56\textwidth}
+\textbf{\color{acc}Correction (one bearing at a time)}
+\vspace{-6pt}
+\begin{align*}
+h&=\operatorname{atan2}(y_i,\,a),\quad a=D\ \text{(start)},\ D-s\ \text{(half)}\\
+e&=z-h &&\text{innovation}\\
+S&=HPH^\top+R &&\text{spread of } e\\
+d^2&=e^2/S<3.84 &&\text{else reject}\\
+K&=PH^\top/S &&\text{gain}\\
+\mathbf{x}&\leftarrow\mathbf{x}+Ke,\quad P\leftarrow P-KSK^\top
+\end{align*}
+\vspace{-6pt}
+\key{\textbf{Example, reading 101} (first from halfway): $e=-9.7$\,mrad, $d^2=0.22$ (accepted), $D$: $2.413\to2.466$\,m. Tag looked smaller in angle $\Rightarrow$ farther away; $s$ is trusted, so $D$ grows.}
+\end{columns}
+\end{frame}
+
+%======================================================== 1 title + arena
+\begin{frame}{Point 4: What is the arena?}
+\small
+\begin{columns}[T]
+\column{0.46\textwidth}
+\includegraphics[width=0.85\linewidth]{../figures/fig_arena.png}\\[-1pt]
+{\scriptsize\color{mute}Robot camera at the start (trial 1).}
+\begin{itemize}
+\item RoboMaster EP + 720p camera, 3 AprilTags (150\,mm).
+\item Tags on a line $\approx2.40$\,m ahead: Tag 2 46\,cm left, Tag 3 60\,cm right.
+\item 50 frames at start $\to$ drive half way (odometry) $\to$ 50 frames.
+\item Each frame: $z=\beta_2-\beta_1$, $z=\beta_3-\beta_1$ $\Rightarrow$ 200 readings.
+\end{itemize}
+\column{0.54\textwidth}
+
+\begin{center}
+\begin{tikzpicture}[x=1.6cm,y=1.6cm,>=Stealth,font=\scriptsize]
+\draw[gray!60,dashed] (0,0)--(2.4,0);
+\draw[thick] (2.4,0.58)--(2.4,-0.72);
+\foreach \y/\n in {0/1,0.46/2,-0.60/3}{\fill (2.4,\y) circle (0.035); \node[right,fill=white,inner sep=1pt] at (2.45,\y) {Tag \n};}
+\fill[acc] (0,0) circle (0.04) node[below=3pt] {start};
+\fill[acc!60] (1.29,0) circle (0.04) node[below=3pt] {halfway};
+\foreach \p in {0,1.29}{\foreach \y in {0,0.46,-0.60}{\draw[acc!45,thin] (\p,0)--(2.4,\y);}}
+\draw[->,thick,acc] (0.08,0.08)--(1.2,0.08) node[midway,above] {drive};
+\draw[|<->|] (0,-0.9)--(2.4,-0.9) node[midway,below] {$D$};
+\draw[|<->|] (0,-0.45)--(1.29,-0.45) node[midway,below] {$s$};
+\draw[<->] (3.0,0)--(3.0,0.46) node[midway,right] {$y_2$};
+\draw[<->] (3.0,0)--(3.0,-0.60) node[midway,right] {$y_3$};
+\end{tikzpicture}
+\end{center}
+\key{\footnotesize\textbf{Summary}
+\begin{itemize}
+\item \textbf{Prediction:} nothing moves, $Q=0$. \textbf{Correction:} 200 scalar updates; $P$ only shrinks.
+\item Start view gives the shape, halfway + odometry give the size.
+\item Gate removed the systematic Tag 3 error.
+\item 5 trials: $\sigma_D\approx21$, $\sigma_y\approx5$\,mm; error $d_{23}=-3$\,mm.
+\end{itemize}}
+\end{columns}
+\end{frame}
 \end{document}
