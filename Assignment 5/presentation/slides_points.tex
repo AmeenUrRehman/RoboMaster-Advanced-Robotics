@@ -1,0 +1,216 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
+\definecolor{acc}{HTML}{1F5FBF}
+\definecolor{mute}{HTML}{6B7280}
+\definecolor{soft}{HTML}{EEF4FF}
+\setbeamercolor{frametitle}{fg=acc}
+\setbeamercolor{structure}{fg=acc}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill{\color{mute}\scriptsize SCE 672 Phase 5 \quad \insertframenumber/\inserttotalframenumber}\hspace{6pt}\vspace{4pt}}
+\setbeamertemplate{itemize items}{\color{acc}\textbullet}
+\newcommand{\mnote}[1]{{\color{mute}\small #1}}
+\newcommand{\key}[1]{\begin{beamercolorbox}[rounded=true,sep=5pt]{block body}#1\end{beamercolorbox}}
+\setbeamercolor{block body}{bg=soft}
+
+\begin{document}
+
+%-------------------------------------------------------------- 1
+\begin{frame}
+\vspace{1.2cm}
+{\color{acc}\small\bfseries SCE 672 ADVANCED ROBOTICS \,|\, PROJECT PHASE 5}\par\vspace{6pt}
+{\LARGE\bfseries Mapping Three Tags Using Bearing and Range}\par\vspace{4pt}
+{\large\color{mute} Presentation: the four points}\par\vspace{1cm}
+Ameen Ur Rehman (202527430)\par
+Prof.\ Aamer Iqbal Bhatti\par\vspace{0.6cm}
+\mnote{All plots: the real robot logs of trial 1 (200 readings) replayed through \texttt{rm\_map/kf.py}; \texttt{scripts/kf\_trace.py}.}
+\end{frame}
+
+%-------------------------------------------------------------- agenda
+\begin{frame}{The four points}
+\large
+\begin{enumerate}
+\setlength{\itemsep}{10pt}
+\item[\color{acc}\bfseries 1] How is $P$ changing?
+\item[\color{acc}\bfseries 2] What happens to $P$, $s$, $S$ and all other Kalman-filter variables? (plots)
+\item[\color{acc}\bfseries 3] How are prediction and correction done?
+\item[\color{acc}\bfseries 4] What is the arena?
+\end{enumerate}
+\vspace{10pt}
+{\normalsize\color{mute} All plots: real robot logs of trial 1 (100 start + 100 halfway readings) replayed through \texttt{rm\_map/kf.py}.}
+\end{frame}
+
+%-------------------------------------------------------------- 5 P diag
+\begin{frame}{Point 1: How is $P$ changing? (diagonal: $\sigma$ of each state)}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\includegraphics[width=\linewidth]{fig/p_diag.png}
+\column{0.4\textwidth}
+\small
+\begin{tabular}{lrrr}\toprule
+$\sigma$ (mm) & $P_0$ & \#100 & \#200\\\midrule
+$D$ & 120.5 & 118.2 & \textbf{21.2}\\
+$s$ & 11.1 & 11.1 & 10.9\\
+$y_2$ & 300.0 & 23.4 & \textbf{4.4}\\
+$y_3$ & 300.0 & 27.9 & \textbf{5.1}\\\bottomrule
+\end{tabular}
+\begin{itemize}
+\item \textbf{Start burst:} $y_2,y_3$ fall from 300 to 25\,mm in 2 readings, but $D$ hardly moves. Bearings give \emph{shape}, not \emph{size}.
+\item \textbf{Halfway burst:} the second view ties $D$ to $s$. $D$ drops $118\to21$\,mm; $y_2,y_3$ drop to 5\,mm.
+\item \textbf{$s$} stays $\approx11$\,mm: the odometry is the anchor.
+\item No diagonal ever grows ($Q=0$), checked at every step (K24).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%-------------------------------------------------------------- 6 P full
+\begin{frame}{Point 1: How is $P$ changing? (the whole matrix)}
+\begin{center}\includegraphics[width=0.86\linewidth]{fig/p_heat.png}\end{center}
+\vspace{-4pt}
+\begin{itemize}\small
+\item $P_0$ is diagonal: the four starting numbers come from independent sources.
+\item After the start burst, $\rho(D,y_2)=+1.00$, $\rho(D,y_3)=-1.00$: the start view knows only $y_i/D$. Scale the room and every angle stays the same.
+\item After halfway, $s$ becomes correlated with everything ($\rho\approx0.93$--$0.98$). The map's size is now set by the odometry, and $\rho(y_2,y_3)=-0.97$ is why $\sigma_{23}$ needs the cross term: $\sigma_{23}^2=P_{22}+P_{33}-2P_{23}$.
+\end{itemize}
+\end{frame}
+
+%-------------------------------------------------------------- 7 correlations + state
+\begin{frame}{Point 2: The state $D$, $s$, $y_2$, $y_3$ (bands: $\pm1\sigma$ from $P$)}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\includegraphics[width=\linewidth]{fig/x_trace.png}
+\column{0.38\textwidth}\small
+\begin{itemize}
+\item Start burst: only $y_2,y_3$ move (from the K9 guess).
+\item Reading 101: $D$ jumps $+54$\,mm in one step ($+56$ over the burst); $y_2$ $+11$, $y_3$ $-13$\,mm: the whole map grows together, because $\rho\approx\pm1$.
+\item $s$ moves only $-1$\,mm: the filter trusts the odometry.
+\item Dotted: tape. Final $D=2.469$\,m vs tape 2.40\,m.
+\end{itemize}
+\key{\small The bands shrink exactly where $P$ shrinks (previous slide).}
+\end{columns}
+\end{frame}
+
+%-------------------------------------------------------------- 8 innovation S d2
+\begin{frame}{Point 2: Innovation $e$, its spread $S$, and the gate $d^2$}
+\begin{columns}[T]
+\column{0.56\textwidth}
+\includegraphics[width=\linewidth]{fig/innov.png}
+\column{0.44\textwidth}\small
+\begin{itemize}
+\item \textbf{$S$} starts huge ($10^4$\,mrad$^2$, from the 300\,mm guess) and falls to $R=5$\,mrad$^2$ once $y_i$ is known.
+\item At reading 101 $S$ jumps again: from halfway, $D$'s 118\,mm uncertainty shows up in the angle ($a$ is now only 1.1\,m).
+\item \textbf{$e$} stays inside $\pm2\sqrt S$ for Tag 2.
+\item \textbf{Tag 3 from halfway:} $e\approx-20$\,mrad every time, $d^2=33$ to $130\gg3.84$, so all 50 were \textbf{rejected}. The error is the same in every frame, so it is systematic (tag line not straight), not noise.
+\item Mean $d^2=0.03$ (ideal 1): $\sigma_\text{rel}$ is conservative.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%-------------------------------------------------------------- 9 gain
+\begin{frame}{Point 2: Kalman gain $K$ (how much one reading moves each state)}
+\begin{center}\includegraphics[width=0.76\linewidth]{fig/gain.png}\end{center}
+\vspace{-4pt}
+\begin{itemize}\small
+\item Plotted as $|K|\,\sigma_\text{rel}$: how far a typical (1$\sigma$) bearing moves each state.
+\item $K$ is big while $P$ is big, then decays roughly as $1/n$: each new reading counts less.
+\item $K_s=0$ for every start reading (the start view does not depend on $s$); after halfway it is small, because $\sigma_s$ is small.
+\item Peaks at reading 101: the new viewpoint brings new information about $D$. Tag 3 has no halfway gain because it was rejected.
+\end{itemize}
+\end{frame}
+
+%-------------------------------------------------------------- 3 filter
+\begin{frame}{Point 3: How are prediction and correction done?}\small
+\begin{columns}[T]
+\column{0.47\textwidth}
+\textbf{State} (4 numbers, all fixed in the world)
+\[\mathbf{x}=(D,\ s,\ y_2,\ y_3)\]
+\textbf{Start} (K7--K10), trial 1:
+\begin{itemize}\small
+\item $D=D_r=2.410$\,m (camera range), $\sigma_r=120.5$\,mm
+\item $s=s_o=1.293$\,m (wheel odometry), $\sigma_s=11.1$\,mm
+\item $y_i=(D-s)\tan z_i^\text{half}$: a guess, $\sigma=300$\,mm
+\item $P_0=\operatorname{diag}(\sigma_r^2,\sigma_s^2,0.3^2,0.3^2)$, $R=\sigma_\text{rel}^2$, $\sigma_\text{rel}=2.23$\,mrad
+\end{itemize}
+\textbf{Prediction} (K11)
+\[\mathbf{x}^-=\mathbf{x},\qquad P^-=P\qquad(Q=0)\]
+\mnote{Nothing moves (tags fixed, drive over), so no motion model: $P$ can only shrink.}
+\column{0.53\textwidth}
+\textbf{Correction} (K12--K24), one reading at a time
+\vspace{-4pt}
+\begin{align*}
+a&=\begin{cases}D&\text{start}\\D-s&\text{halfway}\end{cases}\quad h=\operatorname{atan2}(y_i,a)\\
+e&=z-h \hspace{3.2em}\text{(innovation)}\\
+H&=\big[-\tfrac{y_i}{q},\ \pm\tfrac{y_i}{q},\ \tfrac{a}{q},\ 0\big],\ q=a^2+y_i^2\\
+S&=HP^-H^\top+R \hspace{1em}\text{(expected spread of $e$)}\\
+d^2&=e^2/S<3.84\ \ \text{else reject}\\
+K&=P^-H^\top/S \hspace{1.5em}\text{(gain)}\\
+\mathbf{x}&=\mathbf{x}^-+Ke,\qquad P=P^--\tfrac{(P^-H^\top)(P^-H^\top)^\top}{S}
+\end{align*}
+\mnote{$S$ is a single number, so nothing is inverted. The $s$ entry of $H$ is 0 at the start, $+y_i/q$ at halfway.}
+\end{columns}
+\end{frame}
+
+%-------------------------------------------------------------- 4 worked
+\begin{frame}{Point 3: One correction with real numbers (trial 1)}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Reading 1: Tag 2, from the start}
+\begin{itemize}\small
+\item predicted $h=0.1898$, measured $z=0.1954$\,rad
+\item $e=+5.56$\,mrad
+\item $S=0.0145$\,rad$^2$: large, because $y_2$ is only a guess ($\sigma=300$\,mm)
+\item $d^2=0.002$ $\Rightarrow$ accepted
+\item $K_{y_2}=2.48$\,m/rad $\Rightarrow$ $y_2$: $463.2\to476.9$\,mm
+\item $K_{s}=0$: the start view cannot see $s$
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Reading 101: Tag 2, first from halfway}
+\begin{itemize}\small
+\item $a=D-s=1.120$\,m, $e=-9.70$\,mrad
+\item $S=0.00043$\,rad$^2$, $d^2=0.22$ $\Rightarrow$ accepted
+\item $K=(-5.56,\ +0.09,\ -1.10,\ +1.31)$\,m/rad
+\item $D$: $2.413\to2.466$\,m (+54\,mm in one reading)
+\end{itemize}
+\key{\small Why: from halfway the tag looked at a \emph{smaller} angle than predicted, so it is farther away. The odometry pins $s$ ($\sigma_s=11$\,mm), so the filter puts the change into $D$, the uncertain one ($\sigma_r=118$\,mm).}
+\end{columns}
+\end{frame}
+
+%-------------------------------------------------------------- 2 arena
+\begin{frame}{Point 4: What is the arena?}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\includegraphics[width=0.88\linewidth]{../figures/fig_arena.png}\\[-1pt]
+{\scriptsize\color{mute} Trial 1, robot camera at the start.}\\[6pt]
+\begin{itemize}\small
+\item RoboMaster EP, 720p camera, AprilTag detector.
+\item Three 150\,mm AprilTags (IDs 1, 2, 3) on a line about $2.40$\,m ahead.
+\item Tape: Tag 2 is 46\,cm \emph{left}, Tag 3 60\,cm \emph{right} of Tag 1.
+\item The tags stood on separate furniture.
+\end{itemize}
+\column{0.5\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=1.95cm,y=1.95cm,>=Stealth,font=\scriptsize]
+\draw[gray!60,dashed] (0,0)--(2.4,0);
+\foreach \y/\n in {0/1,0.46/2,-0.60/3}{\fill (2.4,\y) circle (0.035); \node[right,fill=white,inner sep=1pt] at (2.45,\y) {Tag \n};}
+\draw[thick] (2.4,0.58)--(2.4,-0.72);
+\fill[acc] (0,0) circle (0.04) node[below=3pt] {start $(0,0)$};
+\fill[acc!60] (1.29,0) circle (0.04) node[below=3pt] {halfway};
+\foreach \p in {0,1.29}{\foreach \y in {0,0.46,-0.60}{\draw[acc!45,thin] (\p,0)--(2.4,\y);}}
+\draw[->,thick,acc] (0.08,0.08)--(1.2,0.08) node[midway,above] {drive $D_r/2$};
+\draw[|<->|] (0,-0.9)--(2.4,-0.9) node[midway,below] {$D$};
+\draw[|<->|] (0,-0.45)--(1.29,-0.45) node[midway,below] {$s$};
+\draw[<->] (3.0,0)--(3.0,0.46) node[midway,right] {$y_2$};
+\draw[<->] (3.0,0)--(3.0,-0.60) node[midway,right] {$y_3$};
+\node[left] at (0,0.35) {$+y$ left};
+\end{tikzpicture}
+\end{center}
+\key{\small Look from the start (50 frames) $\to$ drive half the range on odometry $\to$ look again (50 frames). Every frame gives 2 readings: $z=\beta_2-\beta_1$, $z=\beta_3-\beta_1$. So $100+100=200$ readings.}
+\end{columns}
+\end{frame}
+
+\end{document}
